@@ -1,0 +1,4496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>生物实验数据 · 浏览版</title>
+<style>
+:root{
+  --bg:#f1f5f9; --card:#fff; --text:#1e293b; --text-2:#475569; --text-3:#64748b;
+  --border:#e2e8f0; --teal:#0d9488; --teal-2:#14b8a6;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; line-height:1.7;
+}
+.wrap{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+header.top{margin-bottom:20px}
+header.top h1{font-size:24px;letter-spacing:-.01em}
+header.top p{font-size:13px;color:var(--text-3);margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
+.pill{border:1px solid var(--border);background:var(--card);color:var(--text-2);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s}
+.pill.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.pill:hover:not(.active){border-color:var(--teal-2);color:var(--teal)}
+.group-title{font-size:17px;font-weight:700;margin:28px 0 14px;padding-left:10px;border-left:3px solid var(--teal)}
+.cards{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:22px 22px;box-shadow:0 10px 30px -18px rgba(15,23,42,.25)}
+.card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.loc{font-size:11.5px;color:var(--text-3)}
+.name{font-size:19px;font-weight:700;line-height:1.4;margin-top:4px;letter-spacing:-.005em}
+.diff{flex-shrink:0;font-size:11px;font-weight:700;border-radius:999px;padding:4px 11px}
+.diff-易{background:rgba(16,185,129,.12);color:#047857}
+.diff-中{background:rgba(20,184,166,.12);color:#0f766e}
+.diff-难{background:rgba(244,63,94,.1);color:#be123c}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.tag{background:#f1f5f9;color:var(--text-2);border-radius:999px;padding:4px 11px;font-size:11px}
+.block{margin-top:18px}
+.block h4{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--text-3);margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
+.block h4 .count{font-size:10.5px;font-weight:500;color:var(--text-3)}
+.para{font-size:14px;line-height:1.85;color:var(--text-2)}
+.mats{list-style:none;display:flex;flex-direction:column;gap:10px;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.mat{display:flex;gap:12px;padding:11px 14px;background:#fcfcfd}
+.mat-no{flex-shrink:0;width:22px;height:22px;border-radius:7px;background:#f1f5f9;color:var(--text-3);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.mat-name{font-size:13.5px;font-weight:600;color:var(--text)}
+.mat-amt{margin-left:6px;background:#f1f5f9;border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:500;color:var(--text-3)}
+.mat-note{font-size:11.5px;color:var(--text-3);margin-top:2px}
+.steps{display:flex;flex-direction:column;gap:16px}
+.step{display:flex;gap:12px}
+.step-no{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step-body{flex:1}
+.step-title{font-size:13.5px;font-weight:700;color:var(--text)}
+.step-content{font-size:13.5px;line-height:1.8;color:var(--text-2);margin-top:2px}
+.ann{margin-top:10px;border:1px solid var(--ann-border);background:var(--ann-bg);border-radius:13px;padding:11px 13px}
+.ann-head{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--ann-text);letter-spacing:.04em}
+.ann-dot{width:7px;height:7px;border-radius:50%}
+.ann p{font-size:12.5px;line-height:1.75;color:var(--text-2);margin-top:4px}
+.quizzes{display:flex;flex-direction:column;gap:16px}
+.quiz-q{font-size:14.5px;font-weight:700;line-height:1.7}
+.opts{list-style:none;display:flex;flex-direction:column;gap:9px;margin:12px 0}
+.opt{border:1px solid var(--border);border-radius:13px;padding:11px 14px;font-size:13.5px;color:var(--text-2)}
+.opt-correct{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08);color:#047857;font-weight:600}
+.quiz-ans{font-size:12.5px;color:var(--text-2)}
+.expl{margin-top:10px;border:1px solid rgba(14,165,233,.25);background:rgba(14,165,233,.06);border-radius:13px;padding:11px 13px}
+.expl-tag{display:inline-block;font-size:10.5px;font-weight:700;color:#0369a1;letter-spacing:.05em;margin-bottom:4px}
+.expl p{font-size:12.5px;line-height:1.75;color:var(--text-2)}
+@media(max-width:640px){
+  .card{padding:18px 16px}
+  .name{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>生物实验数据 · 浏览版</h1>
+    <p>共 38 个实验 · 76 道题目 · 离线可读，无需联网</p>
+  </header>
+  <div class="pills" id="pills"><button class="pill active" data-filter="全部">全部</button><button class="pill " data-filter="必修1《分子与细胞》">必修1</button><button class="pill " data-filter="必修2《遗传与进化》">必修2</button><button class="pill " data-filter="选择性必修1《稳态与调节》">选择性必修1</button><button class="pill " data-filter="选择性必修2《生物与环境》">选择性必修2</button><button class="pill " data-filter="选择性必修3《生物技术与工程》">选择性必修3</button></div>
+  <div id="content">
+  <section class="group" data-textbook="必修1《分子与细胞》">
+    <h2 class="group-title">必修1《分子与细胞》</h2>
+    <div class="cards"><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第1章 走近细胞</p>
+        <h3 class="name">使用高倍显微镜观察几种细胞</h3>
+      </div>
+      <span class="diff diff-易">易</span>
+    </header>
+    <div class="tags"><span class="tag">#显微观察 · 低倍镜观察</span><span class="tag">#显微观察 · 高倍镜观察</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">学会高倍显微镜的规范使用，比较不同细胞的形态结构，认识细胞的多样性和统一性。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">显微镜通过物镜和目镜放大物像；高倍镜放大倍数大、视野小而暗。不同细胞的形态、大小和结构各不相同，但一般都具有细胞膜、细胞质等基本结构，体现细胞的统一性。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：显微镜总放大倍数＝目镜放大倍数×物镜放大倍数；放大的是物体的长度或宽度，不是面积或体积；高倍镜下视野变暗、看到的细胞数目变少。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「观察根尖分生区组织细胞的有丝分裂」对比：本实验用永久装片观察多种细胞的形态多样性，材料不染色；后者需经解离、漂洗、染色后观察分裂期染色体的形态与行为。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">光学显微镜</p>
+        <p class="mat-note">含目镜、物镜、转换器、准焦螺旋、光圈与反光镜</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">多种细胞永久装片（植物叶表皮、动物上皮、酵母菌、水绵等）<span class="mat-amt">若干片</span></p>
+        <p class="mat-note">可选不同类型细胞用于对比</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">擦镜纸、载玻片、盖玻片、滴管、清水<span class="mat-amt">适量</span></p>
+        <p class="mat-note">镜头只能用擦镜纸擦拭</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">取镜与对光</p>
+        <p class="step-content">安放显微镜，转动转换器使低倍物镜对准通光孔，调节光圈和反光镜，直到视野明亮均匀。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">低倍镜找到目标</p>
+        <p class="step-content">先用低倍镜观察，找到清晰物像，将要观察的细胞移到视野中央。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>清洁镜头只能用擦镜纸，不能用纱布或手帕；转动粗准焦螺旋下降镜筒时，眼睛要从侧面注视物镜，防止镜头压碎装片。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">换用高倍镜</p>
+        <p class="step-content">转动转换器换上高倍物镜，根据视野明暗调节光圈或反光镜，使视野变亮。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">调焦并观察比较</p>
+        <p class="step-content">转动细准焦螺旋使物像清晰，观察细胞的形态、大小和结构，并与其他装片对比。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>换用高倍镜后禁止再转动粗准焦螺旋，只能用细准焦螺旋调焦，避免压碎装片、损坏镜头；视野中物像的移动方向与装片移动方向相反。</p>
+  </div>
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">使用高倍显微镜观察细胞时，正确的操作顺序是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 直接转动转换器换高倍镜，再寻找目标细胞</li><li class="opt opt-correct">B. 先在低倍镜下找到目标并移到视野中央，再换高倍镜调焦</li><li class="opt ">C. 换上高倍镜后用粗准焦螺旋快速调清物像</li><li class="opt ">D. 高倍镜下视野变亮，无需再调节光圈或反光镜</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>必须先在低倍镜下找到目标并移到视野中央，再换高倍镜；高倍镜下只能用细准焦螺旋调焦，且视野变暗，需要调大光圈或换用凹面反光镜。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">目镜为 10×、物镜为 40× 时，关于该显微镜放大倍数的叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 放大倍数为 50 倍，放大的是细胞的面积</li><li class="opt ">B. 放大倍数为 400 倍，放大的是细胞的面积</li><li class="opt opt-correct">C. 放大倍数为 400 倍，放大的是细胞的长度或宽度</li><li class="opt ">D. 放大倍数为 40 倍，放大的是细胞的体积</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>总放大倍数＝目镜×物镜＝10×40＝400 倍；显微镜放大的是物体的长度或宽度，而不是面积、体积或体积的倍数。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第2章 组成细胞的分子</p>
+        <h3 class="name">检测生物组织中的糖类、脂肪和蛋白质</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#鉴定试剂 · 斐林试剂</span><span class="tag">#鉴定试剂 · 双缩脲试剂</span><span class="tag">#鉴定试剂 · 苏丹Ⅲ/Ⅳ</span><span class="tag">#水浴加热 · 水浴加热50-65℃</span><span class="tag">#酒精 · 50%酒精</span><span class="tag">#显微观察 · 高倍镜观察</span><span class="tag">#制片与染色 · 制片与染色</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">掌握还原糖、脂肪、蛋白质三类有机物的检测试剂、颜色反应和关键操作要点。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">还原糖与斐林试剂在水浴加热条件下生成砖红色沉淀；脂肪可被苏丹Ⅲ染液染成橘黄色（苏丹Ⅳ染成红色）；蛋白质与双缩脲试剂作用产生紫色反应。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考颜色配对：还原糖—砖红色沉淀，脂肪—橘黄色（苏丹Ⅲ）/红色（苏丹Ⅳ），蛋白质—紫色；蔗糖、淀粉、脂肪都不能与斐林试剂产生砖红色反应。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“观察 DNA 和 RNA 在细胞中的分布”对比：本实验是利用显色反应鉴定有机物种类；甲基绿、吡罗红则是对核酸进行染色定位，二者染色目的和对象不同。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">5 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">斐林试剂<span class="mat-amt">甲液 0.1 g/mL NaOH；乙液 0.05 g/mL CuSO₄</span></p>
+        <p class="mat-note">甲乙液等量混合，现配现用</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">苏丹Ⅲ/Ⅳ染液<span class="mat-amt">适量</span></p>
+        <p class="mat-note">用于脂肪颗粒染色</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">双缩脲试剂<span class="mat-amt">A液 0.1 g/mL NaOH；B液 0.01 g/mL CuSO₄</span></p>
+        <p class="mat-note">先加 A 液摇匀，再加 B 液</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">待测样液与材料（苹果匀浆、花生子叶、豆浆或蛋清稀释液）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">蛋清需稀释，防止黏附试管</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">5</span>
+      <div class="mat-body">
+        <p class="mat-name">显微镜、载玻片、盖玻片、刀片、滴管、水浴装置、50%酒精<span class="mat-amt">50%酒精：体积分数 50%；其余器具适量</span></p>
+        <p class="mat-note">50%酒精用于洗去脂肪切片浮色</p>
+      </div>
+    </li></ul>
+      <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>斐林试剂需现配现用、甲乙液等量混合后加入；双缩脲试剂先加 A 液后加 B 液且不需加热；两种 CuSO₄ 溶液浓度不同，绝不能互相替代或混用。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">还原糖检测</p>
+        <p class="step-content">取样液注入试管，加入等量混合均匀的斐林试剂，放入 50~65℃ 温水浴中加热，观察是否出现砖红色沉淀。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>斐林反应必须在 50~65℃ 水浴中加热，不能用酒精灯直接加热；脂肪切片染色后要用 50% 酒精洗去浮色，避免多余染液影响观察。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">脂肪检测（切片制片）</p>
+        <p class="step-content">取花生子叶切片，滴加苏丹Ⅲ染液染色，用 50% 酒精洗去浮色，制片后在显微镜下观察细胞内的橘黄色脂肪颗粒。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">蛋白质检测</p>
+        <p class="step-content">取样液，先加入双缩脲试剂 A 液摇匀，再加入 B 液摇匀，观察溶液是否出现紫色。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">记录与对比</p>
+        <p class="step-content">分别记录三类物质对应的检测试剂、处理条件和颜色反应，归纳显色反应规律。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">鉴定组织样液中是否含有蛋白质，应选用的试剂和出现的颜色反应是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 斐林试剂 —— 砖红色沉淀</li><li class="opt opt-correct">B. 双缩脲试剂 —— 紫色</li><li class="opt ">C. 苏丹Ⅲ染液 —— 橘黄色</li><li class="opt ">D. 碘液 —— 蓝色</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>蛋白质与双缩脲试剂作用产生紫色反应；斐林试剂鉴定还原糖（砖红色），苏丹Ⅲ鉴定脂肪（橘黄色），碘液鉴定淀粉（蓝色）。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">下列关于斐林试剂检测还原糖的叙述，正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 先加入甲液摇匀，再逐滴加入乙液</li><li class="opt opt-correct">B. 甲、乙液等量混合均匀后加入样液，并在 50~65℃ 水浴中加热</li><li class="opt ">C. 加入试剂后无需加热即可出现砖红色</li><li class="opt ">D. 该试剂可以用来检测蔗糖是否为还原糖</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>斐林试剂甲、乙液必须等量混合后现配现用，在 50~65℃ 水浴加热下生成砖红色 Cu₂O 沉淀；蔗糖属于非还原糖，不能出现该现象。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第3章 细胞的基本结构</p>
+        <h3 class="name">用高倍显微镜观察叶绿体和细胞质的流动</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#显微观察 · 低倍镜观察</span><span class="tag">#显微观察 · 高倍镜观察</span><span class="tag">#实验材料 · 黑藻</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">观察叶绿体的形态和分布，认识细胞质不停地流动，理解细胞器在活细胞中的存在状态。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">叶绿体呈绿色、扁平的椭球形或球形，可在高倍镜下直接观察；细胞质不断流动，带动叶绿体沿细胞质环流，有利于细胞与外界进行物质交换。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：叶绿体呈绿色，不需染色即可直接观察；形态为扁平的椭球形或球形；细胞质流动是活细胞的特征，死亡细胞中观察不到环流。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「使用高倍显微镜观察几种细胞」对比：本实验观察活体材料中叶绿体形态与细胞质流动，叶片保持有水、无需染色；后者使用永久装片观察多种细胞的形态结构。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">新鲜黑藻幼嫩小叶（或菠菜叶稍带叶肉的下表皮）<span class="mat-amt">适量（幼嫩小叶）</span></p>
+        <p class="mat-note">黑藻叶片薄、叶绿体大，容易观察</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">光学显微镜、载玻片、盖玻片、滴管</p>
+        <p class="mat-note">制作临时装片</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">清水、擦镜纸<span class="mat-amt">适量</span></p>
+        <p class="mat-note">装片需保持有水状态，镜头只能用擦镜纸擦拭</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">制作临时装片</p>
+        <p class="step-content">取黑藻幼嫩小叶放入载玻片的水滴中并展平，盖上盖玻片，尽量避免产生气泡。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>装片必须保持有水，叶片要展开、不能折叠；若叶片萎蔫，细胞质流动减慢甚至停滞，应更换新鲜材料；盖玻片一侧先接触水滴再缓缓放下，以减少气泡。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">低倍镜找到叶片细胞</p>
+        <p class="step-content">先在低倍镜下找到叶片细胞，将需要观察的目标细胞移到视野中央。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">换高倍镜观察叶绿体</p>
+        <p class="step-content">转动转换器换上高倍物镜，调节细准焦螺旋使物像清晰，观察叶绿体的形态、颜色和分布位置。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>换用高倍镜后只能用细准焦螺旋调焦；观察细胞质流动时，宜选择靠近叶脉或光照充足处的细胞，叶绿体运动更明显；视野变暗时可调大光圈或换用凹面反光镜。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">观察细胞质流动</p>
+        <p class="step-content">持续观察同一细胞，可见叶绿体随细胞质沿一定方向环流；可适当提高温度或光照，使流动现象更明显。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">观察黑藻叶肉细胞内的叶绿体和细胞质流动时，下列叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 叶绿体需先染色才能在显微镜下观察</li><li class="opt opt-correct">B. 叶绿体呈绿色，可直接在高倍镜下观察其形态和分布</li><li class="opt ">C. 细胞质流动与叶绿体无关，死亡细胞中仍可见环流</li><li class="opt ">D. 高倍镜下可直接转动粗准焦螺旋快速调清物像</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>叶绿体含叶绿素呈绿色，无需染色即可直接观察；细胞质流动是活细胞的特征，会带动叶绿体环流；高倍镜下只能用细准焦螺旋调焦。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">为便于观察细胞质的流动，在选材和处理上合理的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 选择干燥萎蔫的老叶片</li><li class="opt opt-correct">B. 选用黑藻幼嫩小叶并保持装片有水，必要时适当加温或光照</li><li class="opt ">C. 用盐酸处理材料使细胞分开</li><li class="opt ">D. 染色后再观察叶绿体的流动方向</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>黑藻幼嫩小叶薄、叶绿体大且清晰；保持有水、适当升温或光照可加快细胞质流动；萎蔫材料流动减慢，该实验无需染色或盐酸处理。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第3章 细胞的基本结构</p>
+        <h3 class="name">尝试制作真核细胞的三维结构模型</h3>
+      </div>
+      <span class="diff diff-易">易</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 橡皮泥/卡纸模型</span><span class="tag">#实验条件 · 细胞结构模拟</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过制作真核细胞三维结构模型，认识细胞的基本结构及各细胞器的形态、位置和分工。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">真核细胞由细胞膜、细胞质和细胞核构成，细胞质中含有线粒体、内质网、高尔基体、核糖体等细胞器；模型以不同颜色和形状区分各结构，体现结构与功能相适应。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：模型是对真实细胞结构的简化概括，模型中的大小比例不代表真实大小；需区分显微结构与亚显微结构。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「制作DNA双螺旋结构模型」对比：两者都是物理模型建构；前者建构细胞水平的三维结构，后者建构分子水平的双螺旋结构。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">橡皮泥（多色）/泡沫塑料/卡纸<span class="mat-amt">适量</span></p>
+        <p class="mat-note">不同颜色区分细胞结构</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">剪刀、胶水、记号笔</p>
+        <p class="mat-note">裁剪与标注结构名称</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">模型底板</p>
+        <p class="mat-note">固定模型各结构</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">确定模型类型与结构</p>
+        <p class="step-content">明确要模拟的细胞类型，列出细胞膜、细胞质、细胞核及主要细胞器。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>选材颜色对比明显，连接牢固；剪刀、胶水操作时避免划伤和黏手。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">制作细胞膜与细胞质</p>
+        <p class="step-content">先制作细胞膜轮廓和细胞质基质层，作为模型基底。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">制作并固定细胞器</p>
+        <p class="step-content">制作细胞核及各细胞器，按相对位置固定到细胞质中，注意形态与颜色区分。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>模型应体现各结构的相对位置和形态差异；动物细胞无细胞壁、叶绿体和大液泡，高等植物细胞有细胞壁、叶绿体和液泡，不要混画。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">标注与检查</p>
+        <p class="step-content">标注各结构名称，检查结构完整性和比例，修正遗漏或错画的结构。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">制作真核细胞模型时，下列结构不应出现在动物细胞模型中的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 线粒体</li><li class="opt opt-correct">B. 叶绿体</li><li class="opt ">C. 核糖体</li><li class="opt ">D. 高尔基体</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>动物细胞不含叶绿体、细胞壁和大液泡；线粒体、核糖体、高尔基体是动植物细胞共有的细胞器。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">关于细胞模型，下列叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 模型大小比例代表细胞真实大小</li><li class="opt opt-correct">B. 模型是对细胞结构的简化概括</li><li class="opt ">C. 模型中细胞器越多越准确</li><li class="opt ">D. 模型只能表示显微结构</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>模型是对真实结构的简化和概括，不按真实比例缩放；只要能清晰表示主要结构及其位置即可。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第4章 细胞的物质输入和输出</p>
+        <h3 class="name">探究植物细胞的吸水和失水</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#显微观察 · 低倍镜观察</span><span class="tag">#实验条件 · 0.3g/mL蔗糖溶液</span><span class="tag">#实验材料 · 紫色洋葱鳞片叶外表皮</span><span class="tag">#实验条件 · 清水复原</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过观察植物细胞质壁分离与复原，理解原生质层的选择透过性以及细胞吸水、失水的原理。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">原生质层（细胞膜、液泡膜及两层膜之间的细胞质）相当于一层半透膜；外界溶液浓度大于细胞液浓度时细胞失水，原生质层与细胞壁分离（质壁分离）；外界溶液浓度小于细胞液浓度时细胞吸水，原生质层恢复原状（复原）。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：质壁分离的“质”指原生质层，“壁”指细胞壁；只有活的、有大液泡的成熟植物细胞才能发生质壁分离；动物细胞、未成熟植物细胞（如根尖分生区细胞）不能发生质壁分离。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>本实验为自身前后对照（先正常状态，再蔗糖溶液，再清水）；质壁分离与复原证明原生质层具有选择透过性，而细胞壁是全透性的，可与其他用设置对照组的实验对比理解。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">紫色洋葱鳞片叶外表皮<span class="mat-amt">适量（1~2 片）</span></p>
+        <p class="mat-note">有紫色大液泡，便于观察液泡的大小和颜色变化</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">光学显微镜、载玻片、盖玻片、滴管、吸水纸</p>
+        <p class="mat-note">用引流法更换细胞外溶液</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">质量浓度 0.3 g/mL 的蔗糖溶液<span class="mat-amt">0.3 g/mL</span></p>
+        <p class="mat-note">浓度过高会使细胞过快失水而死亡</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">清水<span class="mat-amt">适量</span></p>
+        <p class="mat-note">用于质壁分离后的复原</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">制作初始装片</p>
+        <p class="step-content">撕取紫色洋葱鳞片叶外表皮，展平于清水滴中并盖上盖玻片；低倍镜观察正常细胞的紫色大液泡和原生质层位置。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>必须取紫色鳞片叶外表皮（紫色大液泡），不能取无色的内表皮；撕取材料要薄而平整，避免带过多叶肉；观察过程中装片要保持有水或浸润状态。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">引流滴加蔗糖溶液</p>
+        <p class="step-content">在盖玻片一侧滴加 0.3 g/mL 蔗糖溶液，另一侧用吸水纸引流，重复几次，使细胞浸润在蔗糖溶液中。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>蔗糖溶液浓度为 0.3 g/mL；浓度过高会使细胞短时间内过度失水而死亡，滴加清水后不能复原；质壁分离时原生质层收缩，而细胞壁伸缩性小、基本保持原位。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">观察质壁分离</p>
+        <p class="step-content">低倍镜下观察，可见液泡逐渐变小、紫色加深，原生质层与细胞壁逐渐分离。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">引流滴加清水复原</p>
+        <p class="step-content">滴加清水并引流替换蔗糖溶液，观察液泡逐渐变大、原生质层重新紧贴细胞壁，即质壁分离复原。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">观察紫色洋葱鳞片叶外表细胞质壁分离时，下列现象或叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 细胞壁随原生质层一起明显收缩</li><li class="opt opt-correct">B. 液泡体积变小、紫色加深，原生质层与细胞壁分离</li><li class="opt ">C. 滴加蔗糖溶液后液泡变大、颜色变浅</li><li class="opt ">D. 质壁分离后再滴清水，细胞一定不能复原</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>外界蔗糖溶液浓度大于细胞液浓度，细胞失水，液泡变小、紫色加深；细胞壁伸缩性小基本不动，原生质层收缩而分离；若细胞未死亡，滴清水后可以复原。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">下列细胞中，最容易观察到明显质壁分离现象的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 人的口腔上皮细胞</li><li class="opt ">B. 洋葱根尖分生区细胞</li><li class="opt opt-correct">C. 紫色洋葱鳞片叶外表皮细胞</li><li class="opt ">D. 已死亡的洋葱表皮细胞</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>只有活的、有中央大液泡的成熟植物细胞才能发生明显质壁分离；动物细胞无细胞壁，根尖分生区细胞无大液泡，死细胞原生质层失去选择透过性，均不能发生。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第5章 细胞的能量供应和利用</p>
+        <h3 class="name">比较过氧化氢在不同条件下的分解</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#催化剂 · FeCl₃溶液</span><span class="tag">#催化剂 · 过氧化氢酶</span><span class="tag">#水浴加热 · 水浴加热90℃</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">比较过氧化氢在常温、加热、无机催化剂、过氧化氢酶等不同条件下的分解速率，理解酶的催化作用和高效性。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">过氧化氢在 Fe³⁺（无机催化剂）或肝脏研磨液中的过氧化氢酶作用下，分解为水和氧气；加热为反应提供能量，催化剂通过降低活化能加快反应，其中酶降低活化能的作用更显著，催化效率更高。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：与无机催化剂 Fe³⁺ 相比，酶催化产生气泡更快、卫生香复燃更猛烈，说明酶具有高效性；加热并不降低活化能，而是为反应提供能量，二者机理不同。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“影响酶活性的条件”实验对比：本实验验证酶的催化作用和高效性，自变量是不同反应条件；后者探究温度、pH 对酶活性的影响，自变量是温度或酸碱度。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">3% 过氧化氢溶液<span class="mat-amt">质量分数 3%</span></p>
+        <p class="mat-note">各组用量保持相等</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">FeCl₃ 溶液（无机催化剂，含 Fe³⁺）<span class="mat-amt">适量（与酶组等量）</span></p>
+        <p class="mat-note">与酶组对照</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">新鲜肝脏研磨液（含过氧化氢酶）<span class="mat-amt">适量（与 FeCl₃ 组等量）</span></p>
+        <p class="mat-note">肝脏必须新鲜，研磨充分</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">试管、量筒、滴管、试管架、水浴装置、带火星的卫生香</p>
+        <p class="mat-note">检验氧气用卫生香复燃</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">5 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">编号分组</p>
+        <p class="step-content">取 4 支试管编号，各加入等量的过氧化氢溶液，置于相同且适宜的环境中。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">常温对照</p>
+        <p class="step-content">1 号试管不作处理，作为常温对照组，观察气泡产生的快慢和多少。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">加热处理</p>
+        <p class="step-content">2 号试管进行加热处理，观察气泡产生情况，注意试管口不要朝向人。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>加热时试管口不要朝向自己或他人；过氧化氢具有腐蚀性，避免接触皮肤和衣物；卫生香复燃实验要远离易燃物品。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">加入无机催化剂</p>
+        <p class="step-content">3 号试管滴加 FeCl₃ 溶液，观察气泡产生速率。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">5</span>
+      <div class="step-body">
+        <p class="step-title">加入肝脏研磨液并检验</p>
+        <p class="step-content">4 号试管滴加新鲜肝脏研磨液，观察气泡；将带火星的卫生香伸入试管，检验氧气产生情况。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>肝脏必须新鲜：久置肝脏中的过氧化氢酶会被微生物分解而失活；滴加 FeCl₃ 和肝脏研磨液的滴管不能混用；过氧化氢用量、反应温度等无关变量各组必须保持一致。</p>
+  </div>
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">与滴加 FeCl₃ 溶液的试管相比，加入新鲜肝脏研磨液的试管中气泡产生更快、卫生香复燃更猛烈，这说明酶具有？</p>
+      <ul class="opts">
+        <li class="opt ">A. 专一性</li><li class="opt opt-correct">B. 高效性</li><li class="opt ">C. 多样性</li><li class="opt ">D. 稳定性</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>酶与无机催化剂 Fe³⁺ 相比降低活化能的作用更显著，催化效率更高，体现了酶的高效性；专一性是指一种酶只能催化一种或一类化学反应。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">下列关于该实验中加热作用的叙述，正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 加热降低了化学反应的活化能</li><li class="opt opt-correct">B. 加热为过氧化氢分解提供了能量</li><li class="opt ">C. 加热使过氧化氢酶的活性升高</li><li class="opt ">D. 加热与催化剂的作用机理完全相同</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>加热是为反应提供能量，使过氧化氢分子达到容易分解的状态；催化剂才是通过降低活化能加快反应，二者机理不同；加热也没有提高酶活性。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第5章 细胞的能量供应和利用</p>
+        <h3 class="name">淀粉酶对淀粉和蔗糖的水解作用</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#鉴定试剂 · 斐林试剂</span><span class="tag">#水浴加热 · 水浴加热50-65℃</span><span class="tag">#催化剂 · 淀粉酶</span><span class="tag">#实验材料 · 淀粉溶液</span><span class="tag">#实验材料 · 蔗糖溶液</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过比较淀粉酶对淀粉和蔗糖的作用，验证酶具有专一性。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">酶对所催化的底物有严格的选择性；淀粉酶能催化淀粉水解为麦芽糖（还原糖），但不能催化蔗糖水解。用斐林试剂检测是否生成还原糖，即可判断底物是否被水解。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：淀粉酶只能催化淀粉水解、不能催化蔗糖水解，体现酶的专一性；淀粉水解产物麦芽糖是还原糖，与斐林试剂在 50~65℃ 水浴下生成砖红色 Cu₂O 沉淀；蔗糖是非还原糖，其水解产物葡萄糖和果糖才是还原糖。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“比较过氧化氢在不同条件下的分解”对比：后者验证酶的高效性（酶与无机催化剂 Fe³⁺ 对比）；本实验验证酶的专一性（同一酶对不同底物作用不同），二者从不同角度研究酶的特性。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">质量分数约 1% 的淀粉溶液<span class="mat-amt">质量分数约 1%</span></p>
+        <p class="mat-note">实验组底物</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">质量分数约 1% 的蔗糖溶液<span class="mat-amt">质量分数约 1%</span></p>
+        <p class="mat-note">对照组底物</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">新鲜淀粉酶溶液<span class="mat-amt">适量（与底物等量）</span></p>
+        <p class="mat-note">提供酶，需保持活性</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">斐林试剂、试管、量筒、水浴装置<span class="mat-amt">斐林试剂适量；器具 /</span></p>
+        <p class="mat-note">50~65℃ 水浴加热检测还原糖</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">分组编号</p>
+        <p class="step-content">取两支洁净试管分别编号 A、B；A 加入适量淀粉溶液，B 加入等量蔗糖溶液。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">加入淀粉酶</p>
+        <p class="step-content">向两支试管分别加入等量新鲜淀粉酶溶液，振荡摇匀，在适宜温度下保温一段时间。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>淀粉酶溶液必须新鲜、有活性；保温温度要接近酶的最适温度；斐林试剂需现配现用，甲液、乙液等量混合均匀后再加入，不能先加甲液后加乙液。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">加入斐林试剂</p>
+        <p class="step-content">向两支试管分别加入等量现配的斐林试剂，摇匀。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">水浴加热观察</p>
+        <p class="step-content">两支试管同时放入 50~65℃ 水浴中加热，观察颜色变化；A 出现砖红色沉淀，B 呈蓝色（无砖红色沉淀）。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>本实验用斐林试剂（检测还原糖）判断水解与否；不能用碘液检验蔗糖是否被水解——碘液只能检测淀粉是否存在，无法检测蔗糖及其水解产物；两支试管的底物用量、酶量、保温时间等无关变量必须保持一致。</p>
+  </div>
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">淀粉酶能催化淀粉水解却不能催化蔗糖水解，该实验结果直接说明酶具有？</p>
+      <ul class="opts">
+        <li class="opt ">A. 高效性</li><li class="opt opt-correct">B. 专一性</li><li class="opt ">C. 多样性</li><li class="opt ">D. 作用条件温和</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>一种酶只能催化一种或一类化学反应，淀粉酶只作用于淀粉而不作用于蔗糖，体现酶的专一性；高效性是通过与无机催化剂对比得出的。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">该实验检测淀粉、蔗糖是否被水解，最适宜的试剂和条件是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 碘液，常温观察</li><li class="opt opt-correct">B. 斐林试剂，50~65℃ 水浴加热</li><li class="opt ">C. 双缩脲试剂，水浴加热</li><li class="opt ">D. 苏丹Ⅲ染液，直接观察</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>水解是否生成还原糖用斐林试剂检测，需 50~65℃ 水浴加热；碘液只能检测淀粉，无法判断蔗糖是否水解；双缩脲试剂检测蛋白质，苏丹Ⅲ染液检测脂肪。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第5章 细胞的能量供应和利用</p>
+        <h3 class="name">影响酶活性的条件</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#水浴加热 · 温度梯度（冰水/适宜温度/沸水浴）</span><span class="tag">#鉴定试剂 · 碘液</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">探究温度和 pH 对酶活性的影响，理解酶的作用条件较温和、需要适宜的温度和酸碱度。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">酶的活性受温度和 pH 影响：在最适温度、最适 pH 附近酶活性最高；过酸、过碱或温度过高会破坏酶的空间结构使酶失活，低温只是抑制酶活性，空间结构保持稳定，回到适宜温度后活性可以恢复。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：酶在最适温度、最适 pH 下活性最高，偏离后活性下降；高温失活不可逆、低温可恢复。用斐林试剂检验还原糖需要水浴加热，会干扰温度自变量，因此温度对淀粉酶活性的实验常用碘液检验淀粉。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“比较过氧化氢在不同条件下的分解”对比：前者验证酶的催化作用和高效性；本实验探究温度、pH 如何影响酶活性。注意过氧化氢受热易分解，不宜用过氧化氢酶来探究温度对酶活性的影响。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">淀粉溶液、淀粉酶溶液（或新鲜肝脏研磨液）<span class="mat-amt">各组等量</span></p>
+        <p class="mat-note">底物与酶分别先保温到设定温度再混合</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">碘液<span class="mat-amt">适量（几滴）</span></p>
+        <p class="mat-note">检验淀粉剩余情况</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">盐酸溶液、NaOH 溶液、蒸馏水<span class="mat-amt">适量</span></p>
+        <p class="mat-note">用于调节 pH</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">试管、量筒、滴管、水浴装置、温度计、pH 试纸</p>
+        <p class="mat-note">各组无关变量保持一致</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">探究温度对酶活性的影响</p>
+        <p class="step-content">取试管分组，分别置于冰水、适宜温度、沸水浴中保温；将淀粉酶与淀粉溶液在对应温度下混合并保温，再用碘液检验淀粉是否剩余。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>低温只抑制酶活性，酶的空间结构并未破坏，升温后活性可恢复；高温、过酸、过碱会破坏酶的空间结构，导致永久失活。探究温度时，底物和酶要先分别保温到设定温度后再混合，不能先混合再调温。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">探究 pH 对酶活性的影响</p>
+        <p class="step-content">分组将底物和酶液调至酸性、中性、碱性，控制温度等其他条件相同且适宜，混合后检验反应结果。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>盐酸、NaOH 溶液具有腐蚀性，避免接触皮肤和衣物；各组底物用量、酶用量、反应时间等无关变量必须保持一致；温度计使用后及时归位。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">观察并记录结果</p>
+        <p class="step-content">比较各组碘液颜色变化（蓝色深浅），判断淀粉剩余量与酶活性高低。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">分析得出结论</p>
+        <p class="step-content">归纳酶活性随温度、pH 变化的规律，找出酶发挥作用的适宜条件范围。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">高温、过酸或过碱会使酶丧失催化活性，其主要原因是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 酶被完全水解成氨基酸</li><li class="opt opt-correct">B. 酶的空间结构遭到破坏</li><li class="opt ">C. 酶的最适温度升高</li><li class="opt ">D. 底物浓度大幅下降</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>过酸、过碱和高温会破坏酶的空间结构，使酶永久失活；此过程并不是把酶水解成氨基酸。低温不会破坏空间结构，只是抑制酶活性。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">下列关于温度对酶活性影响的叙述，正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 低温破坏酶的空间结构，使酶永久失活</li><li class="opt ">B. 高温只是抑制酶活性，降温后活性即可恢复</li><li class="opt opt-correct">C. 低温抑制酶活性，回到适宜温度后酶活性可以恢复</li><li class="opt ">D. 酶在任何温度下的活性都相同</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>低温只抑制酶活性，空间结构保持稳定，适宜温度下活性可恢复；高温则破坏空间结构造成不可逆失活；酶活性随温度变化存在最适范围。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第5章 细胞的能量供应和利用</p>
+        <h3 class="name">探究酵母菌细胞呼吸的方式</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#鉴定试剂 · 澄清石灰水</span><span class="tag">#鉴定试剂 · 溴麝香草酚蓝</span><span class="tag">#鉴定试剂 · 重铬酸钾</span><span class="tag">#实验条件 · 通入空气/无氧条件</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">探究酵母菌在有氧和无氧条件下的细胞呼吸方式，比较有氧呼吸与无氧呼吸的产物差异。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">酵母菌是兼性厌氧菌：有氧条件下进行有氧呼吸，产生 CO₂ 和水；无氧条件下进行无氧呼吸，产生酒精和少量 CO₂。可用澄清石灰水（或溴麝香草酚蓝水溶液）检验 CO₂，用酸性重铬酸钾检验酒精。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：CO₂ 可使澄清石灰水变浑浊，也可使溴麝香草酚蓝由蓝变绿再变黄；酸性重铬酸钾与酒精反应由橙色变为灰绿色；酵母菌有氧呼吸的产物是 CO₂ 和水，不产生酒精。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">酵母菌培养液、质量分数 5% 葡萄糖溶液<span class="mat-amt">质量分数 5% 葡萄糖；培养液两组等量</span></p>
+        <p class="mat-note">两组培养液量和浓度保持一致</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">澄清石灰水、溴麝香草酚蓝水溶液<span class="mat-amt">适量</span></p>
+        <p class="mat-note">用于检验 CO₂</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">酸性重铬酸钾溶液<span class="mat-amt">适量</span></p>
+        <p class="mat-note">用于检验酒精</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">NaOH 溶液、锥形瓶、导管、气泵、试管、滴管<span class="mat-amt">NaOH 溶液适量；器具 /</span></p>
+        <p class="mat-note">NaOH 用于除去通入空气中的 CO₂</p>
+      </div>
+    </li></ul>
+      <div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“绿叶中色素的提取和分离”对比：两者都使用化学试剂处理材料；本实验通过产物检验判断细胞呼吸方式，后者通过纸层析法分离光合色素，目的和原理不同。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">5 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">配制酵母菌培养液</p>
+        <p class="step-content">将酵母菌加入适宜浓度的葡萄糖溶液中混匀，均分装入有氧组和无氧组装置。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">组装有氧组装置</p>
+        <p class="step-content">连通气泵，通入的空气先经 NaOH 溶液吸收其中的 CO₂，再通入酵母菌培养液，出气导管连接澄清石灰水。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>有氧组通入的空气必须先经 NaOH 除去空气中的 CO₂，避免外来 CO₂ 干扰产物检验；无氧组密封后要先放置一段时间耗尽瓶内原有氧气，再连接检验装置；两组温度、培养液量等无关变量保持一致。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">组装无氧组装置</p>
+        <p class="step-content">密封锥形瓶，先放置一段时间耗尽瓶内原有氧气，再将出气导管连接澄清石灰水。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>装置连接处气密性要良好；酸性重铬酸钾具有腐蚀性，避免接触皮肤；葡萄糖培养液浓度要适宜，防止酵母菌失水影响呼吸。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">检验 CO₂</p>
+        <p class="step-content">观察两组澄清石灰水的浑浊程度，或观察溴麝香草酚蓝由蓝变绿再变黄所需的时间，比较 CO₂ 产生量。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">5</span>
+      <div class="step-body">
+        <p class="step-title">检验酒精</p>
+        <p class="step-content">取无氧组培养液滤液，滴加酸性重铬酸钾溶液，观察颜色是否由橙色变为灰绿色，判断是否产生酒精。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">检验酵母菌无氧呼吸产生的酒精，所选用的试剂及颜色变化是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 澄清石灰水 —— 变浑浊</li><li class="opt ">B. 溴麝香草酚蓝 —— 由蓝变绿再变黄</li><li class="opt opt-correct">C. 酸性重铬酸钾 —— 由橙色变为灰绿色</li><li class="opt ">D. 斐林试剂 —— 生成砖红色沉淀</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>酸性重铬酸钾与酒精反应，颜色由橙色变为灰绿色；澄清石灰水和溴麝香草酚蓝用于检验 CO₂，斐林试剂用于检验还原糖。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">下列关于酵母菌细胞呼吸的叙述，正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 酵母菌只能进行无氧呼吸</li><li class="opt ">B. 有氧条件下酵母菌进行无氧呼吸并产生酒精</li><li class="opt opt-correct">C. 酵母菌是兼性厌氧菌，在有氧和无氧条件下都能生存</li><li class="opt ">D. 酵母菌的无氧呼吸不产生 CO₂</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>酵母菌是兼性厌氧菌，有氧时进行有氧呼吸产生 CO₂ 和水，无氧时进行无氧呼吸产生酒精和少量 CO₂；有氧条件下不产生酒精。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第5章 细胞的能量供应和利用</p>
+        <h3 class="name">绿叶中色素的提取和分离</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#酒精 · 无水乙醇</span><span class="tag">#实验材料 · 层析液</span><span class="tag">#实验材料 · 二氧化硅</span><span class="tag">#实验材料 · 碳酸钙</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">提取并分离绿叶中的光合色素，认识色素的种类、颜色以及在滤纸条上的分布顺序。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">光合色素可溶于无水乙醇等有机溶剂，据此提取色素；不同色素在层析液中的溶解度不同，溶解度高的随层析液在滤纸上扩散得快，反之则慢，用纸层析法即可将不同色素分离开。</p>
+      <div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“探究酵母菌细胞呼吸的方式”对比：本实验用纸层析法分离光合色素；后者通过化学试剂检验呼吸产物；两者都用到有机溶剂，但实验目的和原理不同。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">新鲜绿叶（如菠菜叶）<span class="mat-amt">适量（5 g 左右）</span></p>
+        <p class="mat-note">去除发黄、破损叶片</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">无水乙醇、层析液<span class="mat-amt">无水乙醇适量；层析液适量</span></p>
+        <p class="mat-note">无水乙醇用于提取色素，层析液用于分离色素</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">二氧化硅、碳酸钙<span class="mat-amt">少许（少量）</span></p>
+        <p class="mat-note">二氧化硅助研磨充分，碳酸钙防止色素被破坏</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">定性滤纸、研钵、漏斗、尼龙布、试管、棉塞、毛细吸管、铅笔、直尺</p>
+        
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">5 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">提取色素</p>
+        <p class="step-content">剪碎绿叶，加入二氧化硅、碳酸钙和无水乙醇，迅速研磨，再用尼龙布过滤收集绿色滤液。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">制备滤纸条</p>
+        <p class="step-content">将滤纸剪成长条，一端剪去两角，用铅笔在距该端适当位置画一条细直线作为定位线。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">画滤液细线</p>
+        <p class="step-content">用毛细吸管吸取滤液，沿铅笔线均匀画出一条细而直的滤液细线，待干燥后重复画 1~2 次。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>滤液细线必须细、直、齐，干燥后再重复画；层析时滤液细线绝不能没入层析液，否则色素会溶解到层析液中而无法分离；研磨时加碳酸钙保护叶绿素，加二氧化硅有助于研磨充分。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">纸层析分离</p>
+        <p class="step-content">将滤纸条有滤液细线的一端朝下插入盛有层析液的试管中，注意滤液细线不能触及层析液，塞好棉塞。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>无水乙醇和层析液易挥发并有一定刺激性，研磨和层析操作要迅速，试管口加棉塞，避免吸入挥发气体；层析液不要溅到皮肤和衣物上。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">5</span>
+      <div class="step-body">
+        <p class="step-title">观察色素带</p>
+        <p class="step-content">待层析液扩散到滤纸条上端后取出晾干，观察并记录四条色素带的颜色和从上到下的顺序。</p>
+        <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：滤纸条自上而下四条色素带依次为胡萝卜素（橙黄色）、叶黄素（黄色）、叶绿素 a（蓝绿色）、叶绿素 b（黄绿色）；扩散最快的是胡萝卜素，最慢的是叶绿素 b。</p>
+  </div>
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">提取绿叶色素时，研磨过程中加入碳酸钙的作用是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 使研磨更加充分</li><li class="opt opt-correct">B. 防止研磨过程中叶绿素被破坏</li><li class="opt ">C. 溶解叶片中的色素</li><li class="opt ">D. 加快色素在滤纸上的扩散速度</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>碳酸钙可中和研磨时释放的有机酸，防止叶绿素被破坏；二氧化硅有助于研磨充分，无水乙醇用于溶解提取色素。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">纸层析分离后，滤纸条上扩散最慢、位于最下端的色素及其颜色是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 胡萝卜素，橙黄色</li><li class="opt ">B. 叶黄素，黄色</li><li class="opt ">C. 叶绿素 a，蓝绿色</li><li class="opt opt-correct">D. 叶绿素 b，黄绿色</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>D</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>四条色素带自上而下为胡萝卜素、叶黄素、叶绿素 a、叶绿素 b；叶绿素 b 溶解度最低、扩散最慢，位于最下端，呈黄绿色。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第5章 细胞的能量供应和利用</p>
+        <h3 class="name">探究环境因素对光合作用强度的影响</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 光照强度</span><span class="tag">#实验条件 · 二氧化碳浓度</span><span class="tag">#实验材料 · 菠菜叶</span><span class="tag">#实验材料 · NaHCO₃溶液</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">探究光照强度（或 CO₂ 浓度、温度）对光合作用强度的影响，学会用叶圆片上浮法测定光合速率。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">叶片叶肉细胞间隙原有气体；抽气后叶圆片下沉。光照下叶圆片进行光合作用产生 O₂，积累在细胞间隙使叶圆片上浮；单位时间内上浮的叶圆片数量可反映光合作用强度。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：在一定范围内，光照增强光合作用强度随之增强，达到光饱和点后不再增加；叶圆片上浮来自光合作用释放的 O₂；黑暗中叶片只进行呼吸作用，叶圆片不上浮甚至继续下沉。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“绿叶中色素的提取和分离”对比：后者研究叶绿体中色素的种类和含量（提取分离）；本实验研究环境因素对光合速率的影响（功能探究），二者分别从物质组成和生理功能角度研究光合作用。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">新鲜菠菜（或其他绿叶）叶片<span class="mat-amt">适量（若干叶圆片）</span></p>
+        <p class="mat-note">选择健壮、颜色深绿的叶片</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">打孔器、注射器、烧杯、台灯、量筒</p>
+        <p class="mat-note">打孔器制备叶圆片，注射器抽气</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">质量分数约 2% 的 NaHCO₃ 溶液<span class="mat-amt">质量分数约 2%</span></p>
+        <p class="mat-note">为叶片光合作用提供 CO₂</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">清水、刻度尺、计时器<span class="mat-amt">清水适量；器具 /</span></p>
+        <p class="mat-note">通过台灯距离控制光照强度</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">制备叶圆片并抽气</p>
+        <p class="step-content">用打孔器在叶片上打出大小一致的叶圆片，放入注射器，吸入 NaHCO₃ 溶液，堵住管口抽气使叶圆片下沉，排出细胞间隙气体。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>叶圆片大小、数量、NaHCO₃ 溶液量等无关变量各组必须一致；抽气要充分，使叶圆片全部下沉，否则初始上浮数量会干扰结果；叶圆片应避开大叶脉，保证叶肉细胞分布均匀。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">分组设置自变量</p>
+        <p class="step-content">取若干烧杯加入等量 NaHCO₃ 溶液，放入等量下沉叶圆片；通过改变台灯与烧杯的距离设置不同光照强度（或改变 NaHCO₃ 浓度、温度）。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>NaHCO₃ 溶液为光合作用提供 CO₂；台灯距离越近光照强度越大；各组温度等其他条件保持相同且适宜，避免温度差异混入结果；注意不要让台灯照射使溶液明显升温。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">光照处理并计数</p>
+        <p class="step-content">置于相同且适宜的条件下光照，计时观察，记录相同时间内上浮的叶圆片数量。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">分析结果</p>
+        <p class="step-content">比较不同组别上浮叶圆片的数量，分析光照强度（或 CO₂ 浓度、温度）与光合作用强度的关系。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">用叶圆片上浮法探究光照强度对光合作用强度的影响，下列叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 抽气后叶圆片上浮，光照后下沉</li><li class="opt opt-correct">B. 相同时间内上浮的叶圆片越多，说明光合作用强度越强</li><li class="opt ">C. 台灯距离越远，光照强度越大，上浮叶圆片越多</li><li class="opt ">D. 各组叶圆片数量、NaHCO₃ 溶液量可以不相等</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>抽气排出细胞间隙气体后叶圆片下沉；光合作用产生 O₂ 积累在间隙使叶圆片上浮，单位时间上浮越多光合越强；距离越远光照越弱；无关变量（叶圆片数、溶液量）各组须一致。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">该实验中 NaHCO₃ 溶液的主要作用是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 为叶片提供无机盐并消毒</li><li class="opt opt-correct">B. 为光合作用提供 CO₂</li><li class="opt ">C. 使叶圆片下沉便于观察</li><li class="opt ">D. 吸收叶片呼吸产生的 O₂</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>NaHCO₃ 溶液可释放 CO₂，为叶肉细胞光合作用提供原料；使叶圆片下沉的是抽气处理；实验通过 O₂ 释放引起叶圆片上浮。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第6章 细胞的生命历程</p>
+        <h3 class="name">观察根尖分生区组织细胞的有丝分裂</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#制片与染色 · 甲紫溶液</span><span class="tag">#制片与染色 · 解离与漂洗</span><span class="tag">#酒精 · 95%酒精</span><span class="tag">#显微观察 · 低倍镜观察</span><span class="tag">#显微观察 · 高倍镜观察</span><span class="tag">#实验材料 · 洋葱根尖</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">制作根尖有丝分裂装片，识别有丝分裂各时期的染色体形态和行为，理解细胞周期中各时期的特点。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">高等植物根尖分生区细胞能进行有丝分裂；染色体易被碱性染料（甲紫溶液或醋酸洋红液）着色。经过解离、漂洗、染色、制片，可在显微镜下观察到处于不同分裂时期的细胞。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：分生区细胞呈正方形、排列紧密；解离液由 15% 盐酸和 95% 酒精等体积混合；染色体被碱性染料染成深色；视野中处于分裂间期的细胞数目最多（间期持续时间最长）。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“观察 DNA 和 RNA 在细胞中的分布”对比：两实验都涉及水解或解离与染色，但本实验用解离液分离细胞、甲紫染染色体；后者用 8% 盐酸水解增大膜通透性，甲基绿吡罗红分别显示 DNA 和 RNA 的分布。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">洋葱（或大蒜）根尖<span class="mat-amt">2~3 mm 根尖</span></p>
+        <p class="mat-note">剪取 2~3 mm 的分生区部位</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">解离液（质量分数 15% 盐酸与体积分数 95% 酒精 1∶1 混合）<span class="mat-amt">15% 盐酸 + 95% 酒精 1∶1</span></p>
+        <p class="mat-note">使组织细胞相互分离开</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">清水、甲紫溶液（或醋酸洋红液）<span class="mat-amt">清水适量；染液适量</span></p>
+        <p class="mat-note">清水漂洗；碱性染料使染色体着色</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">光学显微镜、载玻片、盖玻片、滴管、镊子、吸水纸</p>
+        <p class="mat-note">压片使细胞分散成单层</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">5 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">解离</p>
+        <p class="step-content">剪取根尖 2~3 mm，放入解离液中解离 3~5 min，使组织细胞相互分离开。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">漂洗</p>
+        <p class="step-content">取出根尖放入清水中漂洗约 10 min，洗去解离液，防止解离过度并便于染色。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>漂洗必须在染色之前，用清水洗去盐酸，否则残留解离液会影响碱性染料染色；解离时间不宜过长，否则根尖过于酥烂；染色时间要适中，过浅看不清、过深一片着色难以分辨染色体。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">染色</p>
+        <p class="step-content">将根尖放入甲紫溶液（或醋酸洋红液）中染色 3~5 min，使染色体着色。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">制片</p>
+        <p class="step-content">把根尖放在载玻片上，加一滴清水，用镊子弄碎根尖；盖上盖玻片后再加载一片载玻片，用拇指轻压使细胞分散成单层。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>压片时盖玻片上要再加一片载玻片，避免压碎盖玻片；用拇指垂直轻压，使细胞分散成单层而不重叠；解离后细胞已经死亡，不能看到一个细胞连续分裂的动态过程，需从不同细胞中判断各时期。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">5</span>
+      <div class="step-body">
+        <p class="step-title">观察</p>
+        <p class="step-content">先低倍镜找到呈正方形、排列紧密的分生区细胞，再换高倍镜观察各时期染色体的形态和分布。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">制作洋葱根尖有丝分裂装片的正确操作顺序是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 染色→解离→漂洗→制片</li><li class="opt opt-correct">B. 解离→漂洗→染色→制片</li><li class="opt ">C. 漂洗→解离→染色→制片</li><li class="opt ">D. 解离→染色→漂洗→制片</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>流程为解离（使细胞分离）→漂洗（洗去解离液便于染色）→染色（甲紫染染色体）→制片（压片分散细胞）；漂洗必须先于染色。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">观察分生区细胞有丝分裂时，下列叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 视野中可观察到一个细胞连续分裂的全过程</li><li class="opt ">B. 分生区细胞呈长方形、排列疏松</li><li class="opt opt-correct">C. 先低倍镜找到正方形、排列紧密的分生区细胞，再换高倍镜观察</li><li class="opt ">D. 染色用的是斐林试剂</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>解离后细胞已死亡，不能观察连续分裂；分生区细胞呈正方形、排列紧密；先低倍后高倍寻找各时期；染色体用甲紫（碱性染料）染色，斐林试剂用于检测还原糖。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第2章 组成细胞的分子</p>
+        <h3 class="name">观察DNA和RNA在细胞中的分布</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#制片与染色 · 甲基绿吡罗红</span><span class="tag">#制片与染色 · 8%盐酸水解</span><span class="tag">#制片与染色 · 制片与染色</span><span class="tag">#水浴加热 · 水浴加热30℃</span><span class="tag">#显微观察 · 低倍镜观察</span><span class="tag">#显微观察 · 高倍镜观察</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">初步掌握观察 DNA 和 RNA 在细胞中分布的方法，识别 DNA、RNA 主要存在的部位。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">甲基绿使 DNA 呈现绿色，吡罗红使 RNA 呈现红色；DNA 主要分布在细胞核内，RNA 主要分布在细胞质中。质量分数 8% 的盐酸能改变细胞膜的通透性，并使染色质中的 DNA 与蛋白质分离，便于染色剂进入细胞并与 DNA 结合。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：甲基绿使 DNA 呈绿色，吡罗红使 RNA 呈红色；因此细胞核主要被染成绿色，细胞质主要被染成红色，据此判断 DNA、RNA 的主要分布部位。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">5 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">人体口腔上皮细胞<span class="mat-amt">适量（涂片）</span></p>
+        <p class="mat-note">实验前漱口，去除食物残渣</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">甲基绿吡罗红混合染色剂<span class="mat-amt">适量（现用现配）</span></p>
+        <p class="mat-note">现用现配，甲基绿使 DNA 呈绿色、吡罗红使 RNA 呈红色</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">质量分数 8% 的盐酸<span class="mat-amt">质量分数 8%</span></p>
+        <p class="mat-note">用于水解，改变细胞膜通透性并分离 DNA 与蛋白质</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">0.9% 生理盐水、蒸馏水<span class="mat-amt">0.9% 生理盐水；蒸馏水适量</span></p>
+        <p class="mat-note">生理盐水维持细胞形态；蒸馏水用于冲洗涂片</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">5</span>
+      <div class="mat-body">
+        <p class="mat-name">显微镜、载玻片、盖玻片、滴管、酒精灯、吸水纸</p>
+        
+      </div>
+    </li></ul>
+      <div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与脂肪检测染色对比：本实验使用甲基绿吡罗红混合染色剂，需经过盐酸水解和蒸馏水冲洗；脂肪切片用苏丹染液染色后，再用 50% 酒精洗去浮色。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">5 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">制片与烘干固定</p>
+        <p class="step-content">在载玻片上滴一滴生理盐水，刮取口腔上皮细胞涂抹均匀，烘干使细胞固定在载玻片上。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>涂片时滴 0.9% 生理盐水以维持细胞正常形态，不能用清水；取样前要漱口，避免食物残渣干扰观察。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">盐酸水解</p>
+        <p class="step-content">将载玻片放入盛有 8% 盐酸的小烧杯中，30℃ 水浴保温进行水解。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>8% 盐酸的作用：改变细胞膜通透性、加速染色剂进入细胞，并使染色质中的 DNA 与蛋白质分离，利于 DNA 着色；水解之后必须先冲洗涂片再染色，残留盐酸会影响染色效果。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">冲洗涂片</p>
+        <p class="step-content">用蒸馏水缓缓冲洗涂片，洗去残留盐酸，再用吸水纸吸去多余水分。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">染色</p>
+        <p class="step-content">滴加甲基绿吡罗红混合染色剂染色，用吸水纸吸去多余染液，使着色均匀。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">5</span>
+      <div class="step-body">
+        <p class="step-title">显微镜观察</p>
+        <p class="step-content">先在低倍镜下找到染色均匀、色泽浅的细胞，再换高倍镜观察：细胞核主要呈绿色，细胞质主要呈红色。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">在“观察 DNA 和 RNA 在细胞中的分布”实验中，染色剂与对应颜色的搭配正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 甲基绿使 RNA 呈绿色，吡罗红使 DNA 呈红色</li><li class="opt opt-correct">B. 甲基绿使 DNA 呈绿色，吡罗红使 RNA 呈红色</li><li class="opt ">C. 苏丹Ⅲ使 DNA 呈橘黄色</li><li class="opt ">D. 双缩脲试剂使 RNA 呈紫色</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>甲基绿与 DNA 亲和力高，使 DNA 呈绿色；吡罗红与 RNA 亲和力高，使 RNA 呈红色，因此细胞核主要呈绿色、细胞质主要呈红色。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">实验中使用质量分数 8% 盐酸的作用，不包括下列哪一项？</p>
+      <ul class="opts">
+        <li class="opt ">A. 改变细胞膜的通透性</li><li class="opt ">B. 使染色质中的 DNA 与蛋白质分离</li><li class="opt opt-correct">C. 将 DNA 彻底水解成脱氧核苷酸</li><li class="opt ">D. 有利于染色剂进入细胞并与 DNA 结合</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>盐酸的作用是改变细胞膜通透性、使 DNA 与蛋白质分离以利于染色，并不会把 DNA 水解成脱氧核苷酸；实验目的是观察核酸分布，而非分解 DNA。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修1《分子与细胞》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修1（分子与细胞） · 第3章 细胞的基本结构</p>
+        <h3 class="name">体验制备细胞膜的方法</h3>
+      </div>
+      <span class="diff diff-易">易</span>
+    </header>
+    <div class="tags"><span class="tag">#显微观察 · 低倍镜观察</span><span class="tag">#显微观察 · 高倍镜观察</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">体验用哺乳动物成熟红细胞制备细胞膜的方法，理解选材依据和渗透涨破的原理。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">哺乳动物成熟的红细胞没有细胞核和众多细胞器，容易得到较纯净的细胞膜；将其放入清水中，细胞通过渗透作用吸水涨破，细胞内容物流出后，即可得到细胞膜。</p>
+      <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>选材关键：必须用哺乳动物成熟红细胞，它无细胞核和众多细胞器，可避免核膜、细胞器膜混杂；鸟类（鸡、鸭等）红细胞有细胞核，不能作为本实验材料。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">哺乳动物新鲜血液（猪或羊血）<span class="mat-amt">适量（生理盐水稀释）</span></p>
+        <p class="mat-note">需用生理盐水稀释，不能用鸟类（如鸡）血液</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">0.9% 生理盐水<span class="mat-amt">0.9%</span></p>
+        <p class="mat-note">维持红细胞正常形态</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">蒸馏水<span class="mat-amt">适量</span></p>
+        <p class="mat-note">用于引流使细胞吸水涨破</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">显微镜、载玻片、盖玻片、滴管、吸水纸</p>
+        
+      </div>
+    </li></ul>
+      <div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与“观察 DNA 和 RNA 在细胞中的分布”对比：两者都用到生理盐水维持动物细胞正常形态；本实验依靠渗透作用使细胞涨破，后者依靠盐酸水解改变细胞膜通透性。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">制作临时装片</p>
+        <p class="step-content">取一滴用生理盐水稀释的红细胞稀释液，滴在载玻片上，盖上盖玻片，制成临时装片。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">显微镜观察正常形态</p>
+        <p class="step-content">先用低倍镜找到红细胞，再换高倍镜观察，可见红细胞呈两面凹的圆饼状、形态完整。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">引流滴加蒸馏水</p>
+        <p class="step-content">在盖玻片一侧滴加蒸馏水，另一侧用吸水纸吸引，使红细胞逐渐浸润在清水中。</p>
+        <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：红细胞在等渗生理盐水中维持正常形态，在清水中渗透吸水涨破、内容物流出；本实验只是体验制备过程，若要获得较纯净的细胞膜，还需经过离心等进一步分离提纯。</p>
+  </div><div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>引流时蒸馏水要缓慢滴加，在对侧用吸水纸吸引，使液体均匀扩散；注意不要直接冲在细胞上，以免细胞随水流流失。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">观察细胞涨破</p>
+        <p class="step-content">观察细胞逐渐吸水膨胀、破裂，内容物流出，在视野中留下破碎的细胞膜结构。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">制备细胞膜时选用哺乳动物成熟红细胞，最主要的原因是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 红细胞数量多，容易取材</li><li class="opt opt-correct">B. 红细胞没有细胞核和众多细胞器，容易获得较纯净的细胞膜</li><li class="opt ">C. 红细胞的细胞膜较厚，不易破裂</li><li class="opt ">D. 红细胞容易被染色观察</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>哺乳动物成熟红细胞无细胞核和众多细胞器，涨破后不会混入核膜和细胞器膜，因此能得到较纯净的细胞膜；鸟类红细胞有细胞核，不适合作为材料。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">将哺乳动物成熟红细胞放入清水中，细胞将会发生的变化是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 失水皱缩，形态变小</li><li class="opt ">B. 维持原有正常形态不变</li><li class="opt opt-correct">C. 渗透吸水膨胀直至涨破，内容物流出</li><li class="opt ">D. 吸水后立即进行细胞分裂</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>清水浓度低于细胞内液，红细胞通过渗透作用不断吸水，最终膨胀涨破、内容物流出；在生理盐水中才能维持正常形态。</p></div>
+    </div></div>
+    </section>
+  </article></div>
+  </section>
+  <section class="group" data-textbook="必修2《遗传与进化》">
+    <h2 class="group-title">必修2《遗传与进化》</h2>
+    <div class="cards"><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第1章 遗传因子的发现 · 第1节 孟德尔的豌豆杂交实验（一）</p>
+        <h3 class="name">性状分离比的模拟实验</h3>
+      </div>
+      <span class="diff diff-易">易</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 彩球模拟雌雄配子</span><span class="tag">#实验条件 · 随机抓取、放回摇匀</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过模拟实验理解孟德尔对分离现象的解释，认识雌雄配子随机结合与性状分离比之间的关系。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">两个小桶分别代表雌雄生殖器官，桶内彩球分别代表雌雄配子；D、d 彩球数量相等，模拟杂合子 Dd 产生两种比例相等的配子；从两桶随机抓取并组合，模拟受精时雌雄配子的随机结合。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：子代基因型 DD∶Dd∶dd≈1∶2∶1，性状表现（D_∶dd）≈3∶1；本实验模拟的是雌雄配子随机结合，子代组合比例不等于配子比例。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「建立减数分裂中染色体变化的模型」对比：两者都属于模型建构；本实验模拟配子随机结合的概率，后者模拟减数分裂中染色体的行为与数目变化。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">两个小桶</p>
+        <p class="mat-note">分别代表雌性、雄性生殖器官</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">两种颜色彩球（标记 D、d）<span class="mat-amt">每桶 D、d 各 20 个</span></p>
+        <p class="mat-note">两种配子数量相等，模拟分离比</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">记录表格、笔</p>
+        <p class="mat-note">记录每次抓取的字母组合</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">分装彩球</p>
+        <p class="step-content">两个小桶中分别放入等量标记 D 和 d 的彩球，摇匀，使两种彩球充分混合。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">随机抓取组合</p>
+        <p class="step-content">分别从两个小桶中各随机抓取一个彩球，记录两球的字母组合，随后将彩球放回原桶并摇匀。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>抓取时应随机取球，避免主观挑选；两个小桶分别代表雌雄配子，不能混为一桶。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">重复抓取</p>
+        <p class="step-content">按上述方法重复抓取 30 次以上，逐次记录子代基因型组合。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>每次抓取后必须将彩球放回原桶并摇匀，保证每次抓取 D、d 的概率均为 1/2；两桶内 D 与 d 数量必须相等，否则比例失真。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">统计比例</p>
+        <p class="step-content">统计 DD、Dd、dd 的数量及比例，与理论值 1∶2∶1 对比，再推算性状表现分离比 3∶1。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">模拟 Dd 个体杂交时，两个小桶内 D 与 d 彩球的数量应如何设置？</p>
+      <ul class="opts">
+        <li class="opt ">A. D 与 d 数量不必相等</li><li class="opt opt-correct">B. D 与 d 数量相等，代表两种比例相等的配子</li><li class="opt ">C. 一桶只放 D，另一桶只放 d</li><li class="opt ">D. 彩球数量越多，比例越接近 1∶1∶1</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>杂合子 Dd 产生 D、d 两种配子比例为 1∶1，因此每桶内 D、d 彩球数量必须相等；放回摇匀是保证每次抓取概率不变的前提。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">重复多次抓取后，子代基因型组合 DD∶Dd∶dd 的理论比例是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 3∶1</li><li class="opt ">B. 1∶1∶1</li><li class="opt opt-correct">C. 1∶2∶1</li><li class="opt ">D. 9∶3∶3∶1</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>雌雄配子随机结合，DD∶Dd∶dd≈1∶2∶1；3∶1 是性状表现（表型）分离比，9∶3∶3∶1 是两对相对性状自由组合的表型比例。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第2章 基因和染色体的关系 · 第1节 减数分裂和受精作用</p>
+        <h3 class="name">观察蝗虫精母细胞减数分裂装片</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#显微观察 · 低倍镜观察</span><span class="tag">#显微观察 · 高倍镜观察</span><span class="tag">#实验材料 · 蝗虫精母细胞装片</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">观察蝗虫精母细胞减数分裂装片，识别减数分裂各时期染色体的形态、位置和数目变化。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">减数分裂过程中染色体复制一次、细胞连续分裂两次；同源染色体联会、分离，非同源染色体自由组合；可在装片的不同细胞中分别观察到各分裂时期。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：减数分裂形成的子细胞染色体数目减半；四分体是联会的一对同源染色体，含四条染色单体。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「观察根尖分生区组织细胞的有丝分裂」对比：两者都用显微镜观察已固定的装片；有丝分裂染色体复制一次、分裂一次，亲子代染色体数目不变；减数分裂连续分裂两次，子细胞染色体数目减半。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">蝗虫精母细胞减数分裂装片<span class="mat-amt">若干片</span></p>
+        <p class="mat-note">含减数分裂Ⅰ、Ⅱ各时期细胞</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">光学显微镜</p>
+        <p class="mat-note">先低倍后高倍观察</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">擦镜纸<span class="mat-amt">适量</span></p>
+        <p class="mat-note">擦拭镜头，不用纱布</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">低倍镜找目标</p>
+        <p class="step-content">低倍镜下找到精母细胞，将典型细胞移到视野中央。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>先在低倍镜下找到目标并移至视野中央，再换高倍镜；高倍镜下只能用细准焦螺旋调焦。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">换高倍镜识别时期</p>
+        <p class="step-content">换用高倍镜，识别减数分裂Ⅰ（联会、四分体、同源染色体分离）与减数分裂Ⅱ（染色体着丝粒排列、姐妹染色单体分离）各时期。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>减数分裂Ⅰ后期同源染色体分离、非同源染色体自由组合；减数分裂Ⅱ后期着丝粒分裂、姐妹染色单体分开。装片中细胞已经死亡，不能看到一个细胞连续分裂的全过程。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">比较染色体行为</p>
+        <p class="step-content">比较各时期染色体的形态、位置和数目，记录同源染色体与姐妹染色单体的行为。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">移动装片找典型相</p>
+        <p class="step-content">移动装片，在不同细胞中找齐减数分裂各典型时期并对比观察。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">在装片中判断细胞处于减数分裂Ⅰ后期的主要依据是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 着丝粒分裂，姐妹染色单体分开</li><li class="opt opt-correct">B. 同源染色体分离，非同源染色体自由组合</li><li class="opt ">C. 细胞中无同源染色体且染色体数目减半</li><li class="opt ">D. 核膜重新形成</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>同源染色体分离、非同源染色体自由组合发生在减数分裂Ⅰ后期；着丝粒分裂、姐妹染色单体分开属于减数分裂Ⅱ后期的特征。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">关于蝗虫精母细胞减数分裂装片观察，下列叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 可观察到一个细胞连续完成减数分裂的全过程</li><li class="opt opt-correct">B. 四分体是联会的一对同源染色体，含四条染色单体</li><li class="opt ">C. 子细胞染色体数目与精原细胞相同</li><li class="opt ">D. 同源染色体在减数分裂Ⅱ后期分离</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>装片细胞已死亡，不能观察连续分裂过程；减数分裂子细胞染色体数目减半；同源染色体在减数分裂Ⅰ分离，四分体含四条染色单体。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第2章 基因和染色体的关系 · 第1节 减数分裂和受精作用</p>
+        <h3 class="name">建立减数分裂中染色体变化的模型</h3>
+      </div>
+      <span class="diff diff-易">易</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 橡皮泥/纸条染色体模型</span><span class="tag">#实验条件 · 染色体行为模拟</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过制作物理模型，模拟减数分裂过程中染色体的行为、数目和组合变化，加深对减数分裂与受精作用的理解。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">用不同颜色、长度的橡皮泥（或纸条）代表同源染色体与姐妹染色单体；模型需表现染色体复制、联会、四分体形成、同源染色体分离、非同源染色体自由组合，以及受精时雌雄配子染色体的组合。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：同源染色体形态大小一般相同，一条来自父方、一条来自母方（模型中用两色表示）；配子中染色体数目是体细胞的一半。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「性状分离比的模拟实验」对比：两者都是模型建构；本模型关注染色体行为与数目变化，模拟实验关注雌雄配子随机结合的概率。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">橡皮泥（两种颜色）或彩色纸条<span class="mat-amt">适量</span></p>
+        <p class="mat-note">两种颜色区分来源，不同长度代表非同源染色体</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">连接固定材料（铁丝、胶带等）</p>
+        <p class="mat-note">固定姐妹染色单体与模型摆放</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">记号笔、模型底板</p>
+        <p class="mat-note">标注颜色、长度与时期</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">5 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">制作染色体模型</p>
+        <p class="step-content">制作两对同源染色体：同色等长的两条代表姐妹染色单体，异色等长的两条代表同源染色体。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>橡皮泥或纸条需标注颜色与长度，避免把同源染色体与姐妹染色单体混淆；模型摆放要稳定、便于观察。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">模拟间期复制</p>
+        <p class="step-content">模拟染色体复制，使每条染色体含有两条并列的姐妹染色单体。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">模拟减数分裂Ⅰ</p>
+        <p class="step-content">模拟联会形成四分体，随后同源染色体分离、非同源染色体自由组合。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>减数分裂Ⅰ分离的是同源染色体；减数分裂Ⅱ分离的是姐妹染色单体；非同源染色体自由组合发生在减数分裂Ⅰ后期，不要把两者混淆。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">模拟减数分裂Ⅱ</p>
+        <p class="step-content">模拟着丝粒分裂，姐妹染色单体分开，分别进入子细胞。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">5</span>
+      <div class="step-body">
+        <p class="step-title">模拟受精作用</p>
+        <p class="step-content">将雌雄配子的染色体模型配对组合，观察受精卵中染色体成对存在的状态。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">模型中代表一对同源染色体的两条染色体应满足？</p>
+      <ul class="opts">
+        <li class="opt ">A. 颜色相同、长度不等</li><li class="opt opt-correct">B. 形态大小一般相同，颜色（来源）不同</li><li class="opt ">C. 由一个着丝粒连接的两条姐妹染色单体</li><li class="opt ">D. 形态大小差异很大的非同源染色体</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>同源染色体形态大小一般相同，一条来自父方、一条来自母方，模型中常用不同颜色区分；姐妹染色单体由同一着丝粒连接、颜色相同。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">模型模拟减数分裂Ⅰ后期时，发生的主要变化是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 着丝粒分裂，姐妹染色单体分开</li><li class="opt opt-correct">B. 同源染色体分离，非同源染色体自由组合</li><li class="opt ">C. 染色体进行复制</li><li class="opt ">D. 核膜重新形成</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>减数分裂Ⅰ后期同源染色体分离、非同源染色体自由组合；着丝粒分裂、姐妹染色单体分开发生在减数分裂Ⅱ后期。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第3章 基因的本质 · 第2节 DNA的结构</p>
+        <h3 class="name">制作DNA双螺旋结构模型</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · DNA结构模型零件</span><span class="tag">#实验条件 · 反向平行与碱基互补配对</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过制作 DNA 双螺旋结构模型，加深对 DNA 分子结构主要特点（反向平行、碱基互补配对、外侧骨架）的理解。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">DNA 由两条脱氧核苷酸链组成，按反向平行方式盘旋成双螺旋；外侧由脱氧核糖和磷酸交替连接构成基本骨架，内侧碱基通过氢键按 A—T、G—C 互补配对。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：DNA 外侧骨架由脱氧核糖和磷酸交替连接构成，碱基排列在内侧；互补配对保证了 DNA 结构的稳定与复制的准确。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「建立减数分裂中染色体变化的模型」对比：两者均为物理模型建构；本模型建构 DNA 分子的空间结构，后者建构细胞分裂过程中染色体的行为变化。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">脱氧核糖、磷酸、四种碱基（A/T/G/C）模型零件或硬纸片<span class="mat-amt">适量</span></p>
+        <p class="mat-note">四种碱基分别用不同形状或颜色区分</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">连接棒、胶带</p>
+        <p class="mat-note">连接脱氧核苷酸与碱基对</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">记号笔、模型底板</p>
+        <p class="mat-note">标注碱基种类与链的方向</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">组装脱氧核苷酸</p>
+        <p class="step-content">将脱氧核糖、磷酸与对应碱基连接成一个个脱氧核苷酸单位。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>零件需标明四种碱基以及脱氧核糖、磷酸，连接时链的方向不要装反；各单位尺寸比例保持一致。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">连接碱基对</p>
+        <p class="step-content">按互补配对原则连接碱基：A 与 T 配对，G 与 C 配对。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>碱基互补配对为 A 与 T 配对、G 与 C 配对；两条链反向平行，不能做成同向平行。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">搭建两条链</p>
+        <p class="step-content">将两条链做成反向平行，外侧由脱氧核糖和磷酸交替连接构成骨架，内侧排列碱基对。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">盘旋成双螺旋</p>
+        <p class="step-content">将模型盘旋成双螺旋结构，标注碱基对、骨架与两条链的方向。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">DNA 双螺旋结构中，内侧碱基的正确配对方式是？</p>
+      <ul class="opts">
+        <li class="opt ">A. A—G、T—C</li><li class="opt opt-correct">B. A—T、G—C</li><li class="opt ">C. A—C、T—G</li><li class="opt ">D. 碱基之间可以任意配对</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>DNA 碱基互补配对为 A 与 T 配对、G 与 C 配对；配对碱基之间通过氢键连接，保证双链结构稳定。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">DNA 分子双螺旋的基本骨架位于？</p>
+      <ul class="opts">
+        <li class="opt ">A. 内侧，由碱基对构成</li><li class="opt opt-correct">B. 外侧，由脱氧核糖和磷酸交替连接构成</li><li class="opt ">C. 仅由氢键构成</li><li class="opt ">D. 由蛋白质外壳构成</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>脱氧核糖和磷酸交替连接排列在外侧构成骨架，碱基排列在内侧并通过氢键配对；DNA 分子不含蛋白质外壳。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第5章 基因突变及其他变异 · 第2节 染色体变异</p>
+        <h3 class="name">低温诱导植物细胞染色体数目的变化</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 低温诱导（约4℃）</span><span class="tag">#制片与染色 · 解离与漂洗</span><span class="tag">#制片与染色 · 甲紫染色</span><span class="tag">#显微观察 · 高倍镜观察</span><span class="tag">#酒精 · 95%酒精</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">探究低温对植物细胞染色体数目的影响，理解低温可抑制纺锤体形成，导致细胞内染色体数目加倍。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">低温处理植物分生组织细胞，可抑制纺锤体的形成，以致分裂后期染色体不能被拉向两极，细胞不能完成分裂，从而导致细胞内染色体数目加倍。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：纺锤体形成受阻后，着丝粒仍可分裂，但细胞不能一分为二，染色体数目加倍；其原理与秋水仙素诱导多倍体一致，均为抑制纺锤体形成。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「观察根尖分生区组织细胞的有丝分裂」对比：装片制作流程（解离—漂洗—染色—制片）相同；本实验增加低温诱导并观察染色体数目加倍，后者观察正常有丝分裂各时期。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">5 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">大蒜（或洋葱）根尖<span class="mat-amt">根长 0.5~1 cm</span></p>
+        <p class="mat-note">取分生区部位用于观察</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">冰箱（低温诱导）<span class="mat-amt">约 4℃</span></p>
+        <p class="mat-note">低温处理根尖诱导染色体加倍</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">卡诺氏液<span class="mat-amt">适量</span></p>
+        <p class="mat-note">固定细胞形态，固定后冲洗</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">解离液、清水、甲紫溶液<span class="mat-amt">解离液：15% 盐酸 + 95% 酒精 1∶1</span></p>
+        <p class="mat-note">解离后先清水漂洗，再用碱性染料染色</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">5</span>
+      <div class="mat-body">
+        <p class="mat-name">显微镜、载玻片、盖玻片、镊子、吸水纸</p>
+        <p class="mat-note">制作装片并观察染色体</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">低温诱导培养</p>
+        <p class="step-content">培养根尖，待根长至 0.5~1 cm 时放入约 4℃ 低温环境中诱导培养，另设常温对照。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">固定与冲洗</p>
+        <p class="step-content">剪取根尖，用卡诺氏液固定细胞形态，之后冲洗干净。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">解离—漂洗—染色—制片</p>
+        <p class="step-content">按解离、漂洗、染色、制片流程制作装片，方法与观察有丝分裂装片相同。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>解离液为质量分数 15% 盐酸与体积分数 95% 酒精 1∶1 混合；漂洗必须在染色之前，用清水洗去盐酸；甲紫为碱性染料，使染色体着色；盐酸、酒精避免接触皮肤。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">镜检比较</p>
+        <p class="step-content">低倍镜找到分生区细胞后换高倍镜，观察染色体数目，比较低温组与常温组的差异。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>低温抑制纺锤体形成，使染色体不能移向两极，导致染色体数目加倍，属于染色体数目变异；显微镜下观察到的是已固定的细胞，不能看到染色体加倍的连续过程。</p>
+  </div>
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">低温诱导植物细胞染色体数目加倍的原理是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 促进基因发生突变</li><li class="opt opt-correct">B. 抑制纺锤体形成，染色体不能移向两极</li><li class="opt ">C. 抑制着丝粒分裂</li><li class="opt ">D. 促进细胞一分为二</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>低温抑制纺锤体形成，分裂后期染色体不能移向两极、细胞不能完成分裂，因而染色体数目加倍；着丝粒仍可分裂，变异类型为染色体数目变异。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">制作该装片时，漂洗的正确时机和作用是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 染色后漂洗，洗去多余染液</li><li class="opt opt-correct">B. 解离后、染色前用清水漂洗，洗去盐酸便于染色</li><li class="opt ">C. 解离之前先漂洗</li><li class="opt ">D. 本实验不需要漂洗</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>漂洗在解离之后、染色之前进行，用清水洗去残留盐酸，避免影响碱性染料染色；顺序不能颠倒。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第5章 基因突变及其他变异 · 第3节 人类遗传病</p>
+        <h3 class="name">调查人群中的遗传病</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 人群随机抽样</span><span class="tag">#实验材料 · 调查表与系谱记录</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">初步学会调查和统计人群中某种遗传病的发病率，了解常见遗传病的遗传方式。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">遗传病发病率＝某种遗传病的患病人数／被调查总人数×100%；调查发病率需在人群中随机抽样并保证样本足够大；分析遗传方式通常在患者家系中调查并绘制系谱图。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：发病率＝患病人数／被调查总人数×100%；单基因遗传病受一对等位基因控制，分析时注意区分显性与隐性、常染色体与伴性遗传。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与种群密度调查类实验对比：两者都属于调查方法、需保证样本具有代表性；本调查统计人群中遗传病的发病率，植物种群密度调查则用样方法估算种群密度。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">2 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">调查表</p>
+        <p class="mat-note">记录家庭情况、症状及亲属发病情况</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">统计表格、笔</p>
+        <p class="mat-note">汇总患者与正常个体数量</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">确定调查对象</p>
+        <p class="step-content">选定一种便于调查的单基因遗传病，明确调查范围与记录口径。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">随机抽样调查</p>
+        <p class="step-content">在广大人群中随机调查足够多的家系，记录各家庭成员是否患病及亲子代表现。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>调查发病率必须在广大人群中随机抽样，样本量要足够大；调查遗传方式则需在患者家系中调查，两种调查对象和方法不能混淆。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">整理记录</p>
+        <p class="step-content">整理患者与正常个体资料，资料不全或表述不清的条目如实注明。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>调查中尊重被调查者隐私，如实记录；家族资料不全时应注明，不能主观臆断补全系谱。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">统计与判断</p>
+        <p class="step-content">计算发病率；如需判断遗传方式，结合患者家系系谱分析显性/隐性及染色体类型。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">调查某种遗传病的发病率时，正确的做法是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 只在患者家系中调查</li><li class="opt opt-correct">B. 在人群中随机抽样且样本足够大</li><li class="opt ">C. 只调查已确诊的患者</li><li class="opt ">D. 统计患病家系的数量即可</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>发病率要在广大人群中随机抽样统计；在患者家系中调查主要用于分析遗传方式，样本过小或只调查患者都会导致发病率失真。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">被调查 1000 人中，某遗传病患者为 20 人，该病的发病率为？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 2%</li><li class="opt ">B. 20%</li><li class="opt ">C. 5%</li><li class="opt ">D. 0.2%</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>发病率＝患病人数／被调查总人数×100%＝20／1000×100%＝2%。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第6章 生物的进化 · 第3节 种群基因组成的变化与物种的形成</p>
+        <h3 class="name">探究自然选择对种群基因频率变化的影响</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 自然选择与基因频率统计</span><span class="tag">#实验材料 · 种群数据表</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">用数学方法讨论自然选择作用下种群基因频率的变化，理解自然选择定向改变种群基因频率、决定生物进化的方向。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">种群是生物进化的基本单位；在环境选择作用下，具有有利变异的个体存活和繁殖机会多，相应基因频率上升，不利变异对应的基因频率下降；自然选择使种群基因频率发生定向改变。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：桦尺蛾工业黑化案例中，环境选择使黑色基因频率上升、浅色基因频率下降；基因频率发生改变即代表生物发生了进化，但不一定形成新物种。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「探究抗生素对细菌的选择作用」对比：两者都说明选择作用使适应环境的类型比例逐代上升；前者用数学模型分析基因频率变化，后者通过平板抑菌圈观察耐药菌被选择。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">2 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">种群基因型与基因频率统计表</p>
+        <p class="mat-note">记录逐代基因型与显、隐性基因频率</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">计算器</p>
+        <p class="mat-note">统计与计算基因频率</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">设定初始种群</p>
+        <p class="step-content">设定初始种群的表型类型及相应基因频率，明确环境条件与存活概率假设。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>初始频率和存活概率的假设要明确，各组计算口径保持一致；数据不足时结论应注明为模型推演，不能代替真实种群调查。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">设定选择压力</p>
+        <p class="step-content">按环境条件设定不同表型的存活和繁殖概率，区分有利变异与不利变异。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">逐代统计频率</p>
+        <p class="step-content">逐代统计基因型频率与基因频率，比较选择前后各基因频率的变化。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>生物进化的实质是种群基因频率的定向改变；自然选择直接选择的是表现型，进而定向改变种群的基因频率；变异是不定向的，而自然选择是定向的。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">归纳选择作用</p>
+        <p class="step-content">根据频率变化趋势，归纳自然选择定向改变种群基因频率、决定进化方向的作用。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">现代生物进化理论认为，生物进化的实质是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 个体性状的改变</li><li class="opt opt-correct">B. 种群基因频率的定向改变</li><li class="opt ">C. 表现型发生定向变异</li><li class="opt ">D. 新物种的形成</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>生物进化的实质是种群基因频率的定向改变；变异本身不定向，自然选择使基因频率朝适应环境的方向改变，进化不一定产生新物种。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">关于自然选择对种群的作用，下列叙述正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 自然选择使变异定向产生</li><li class="opt opt-correct">B. 自然选择定向选择表现型并改变种群基因频率</li><li class="opt ">C. 自然选择使种群基因频率保持不变</li><li class="opt ">D. 自然选择直接淘汰不利基因而不经过表现型</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>变异先于环境选择、是不定向的；自然选择直接作用于表现型，使有利变异对应的基因频率上升，间接定向改变种群基因频率。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="必修2《遗传与进化》">
+    <header class="card-head">
+      <div>
+        <p class="loc">必修2（遗传与进化） · 第6章 生物的进化 · 第3节 种群基因组成的变化与物种的形成</p>
+        <h3 class="name">探究抗生素对细菌的选择作用</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 抗生素定向选择</span><span class="tag">#实验材料 · 牛肉膏蛋白胨培养基</span><span class="tag">#实验条件 · 无菌操作、平板倒置</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">观察抗生素作用下细菌菌落与抑菌圈的变化，理解耐药菌的出现是可遗传变异的结果，抗生素的选择作用使耐药菌比例逐代上升。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">一定浓度的抗生素能抑制或杀死不耐药细菌；在抑菌圈边缘抗生素浓度较低，可能存活具有耐药性的细菌；经多代连续筛选，细菌耐药性增强，抑菌圈直径逐代变小。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：耐药菌比例上升是抗生素定向选择的结果；滥用抗生素会不断筛选并放大耐药菌群，因此需要规范、合理用药。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「探究自然选择对种群基因频率变化的影响」对比：两者都体现定向选择使适应环境的类型比例上升；前者通过种群数据模型推演基因频率，后者在平板上直接观察耐药菌被选择的现象。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">4 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">牛肉膏蛋白胨培养基平板<span class="mat-amt">若干个</span></p>
+        <p class="mat-note">使用前需灭菌冷却</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">细菌菌液、涂布器<span class="mat-amt">适量</span></p>
+        <p class="mat-note">均匀涂布于平板表面</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">含抗生素的滤纸片<span class="mat-amt">若干片</span></p>
+        <p class="mat-note">贴放于涂布后的平板上</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">4</span>
+      <div class="mat-body">
+        <p class="mat-name">恒温培养箱、直尺、放大镜、记号笔</p>
+        <p class="mat-note">恒温培养并测量抑菌圈直径</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">灭菌与涂布</p>
+        <p class="step-content">配制并灭菌培养基，冷却后涂布细菌菌液，操作在无菌条件下进行。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>培养基和培养器皿需高压蒸汽灭菌，接种工具灼烧灭菌；平板倒置培养；全程无菌操作，实验结束后废弃物经灭菌处理。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">贴放抗生素纸片</p>
+        <p class="step-content">在平板上放置含抗生素的滤纸片，加盖后恒温培养。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">观察抑菌圈并挑菌</p>
+        <p class="step-content">观察并测量抑菌圈大小，从抑菌圈边缘挑取细菌用于下一传代。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>从抑菌圈边缘挑取细菌，因为该处抗生素浓度较低，可能存在耐药菌；抑菌圈逐代变小说明细菌耐药性增强。耐药变异在使用抗生素前已存在，抗生素只起选择作用，不能诱导细菌定向产生耐药性。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">连续传代比较</p>
+        <p class="step-content">将挑取的细菌连续传代培养、重复涂布与测量，比较各代抑菌圈直径的变化趋势。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">本实验应从哪个位置挑取细菌进行下一传代？</p>
+      <ul class="opts">
+        <li class="opt ">A. 抑菌圈中心</li><li class="opt opt-correct">B. 抑菌圈边缘（抗生素浓度较低处）</li><li class="opt ">C. 平板边缘以外</li><li class="opt ">D. 任意位置的菌落均可</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>抑菌圈边缘抗生素浓度较低，可能存活具有耐药性的细菌；从该处挑菌传代，才能逐代筛选出耐药菌株。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">经多代抗生素筛选后，抑菌圈直径逐代变小，说明？</p>
+      <ul class="opts">
+        <li class="opt ">A. 细菌被全部杀死</li><li class="opt opt-correct">B. 细菌耐药性逐代增强，抗生素抑制作用减弱</li><li class="opt ">C. 平板上抗生素浓度不断升高</li><li class="opt ">D. 细菌发生了定向的耐药变异</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>抑菌圈变小表示抗生素对细菌的抑制作用减弱，即存活下来的耐药菌比例逐代上升；变异本是不定向的，抗生素只进行定向选择，并非诱导定向变异。</p></div>
+    </div></div>
+    </section>
+  </article></div>
+  </section>
+  <section class="group" data-textbook="选择性必修1《稳态与调节》">
+    <h2 class="group-title">选择性必修1《稳态与调节》</h2>
+    <div class="cards"><article class="card" data-textbook="选择性必修1《稳态与调节》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修1（稳态与调节） · 第1章 人体的内环境与稳态 · 第2节 内环境的稳态</p>
+        <h3 class="name">模拟生物体维持pH的稳定</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 生物匀浆/缓冲液</span><span class="tag">#实验条件 · 酸碱滴定对照</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过比较自来水、缓冲液和生物材料在加入酸或碱后的 pH 变化，模拟生物体维持 pH 稳定的机制。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">生物材料含缓冲物质，可在一定范围内中和酸碱，使 pH 变化幅度小于自来水；内环境的稳态依赖缓冲物质和机体的调节作用。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：生物材料类似缓冲液，能在一定范围内维持 pH 相对稳定；但缓冲能力有限，超过限度后 pH 仍会明显改变。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>本实验从理化性质（pH）角度模拟内环境稳态；稳态还包括渗透压、温度以及化学成分的相对稳定。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">生物材料（肝匀浆/血浆）、缓冲液、自来水<span class="mat-amt">各组等量</span></p>
+        <p class="mat-note">三类对照体系</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">酸溶液、碱溶液<span class="mat-amt">适量</span></p>
+        <p class="mat-note">逐滴加入调节 pH</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">烧杯、pH 计（或 pH 试纸）、量筒、滴管</p>
+        <p class="mat-note">测量并记录 pH</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">分组取样</p>
+        <p class="step-content">取等量自来水、缓冲液和生物材料，分别编号备用。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>酸、碱溶液有腐蚀性，避免接触皮肤和衣物；使用后分类处理废液。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">滴加酸液测 pH</p>
+        <p class="step-content">逐滴加入酸溶液，摇匀后测量并记录各组 pH 变化。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>每组滴加酸碱的滴数、用量必须一致；逐滴加入并摇匀后再测 pH，避免局部酸碱性过强造成误差。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">滴加碱液测 pH</p>
+        <p class="step-content">另取各组材料，逐滴加入碱溶液，摇匀后测量并记录 pH 变化。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">比较归纳</p>
+        <p class="step-content">比较三组 pH 变化幅度，归纳生物材料维持 pH 相对稳定的缓冲作用。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">加入等量酸后，pH 变化幅度通常最小的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 自来水</li><li class="opt opt-correct">B. 生物材料（缓冲体系）</li><li class="opt ">C. 蒸馏水</li><li class="opt ">D. 空白烧杯</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>生物材料含缓冲物质，可在一定范围内中和酸碱，pH 变化幅度小于自来水和蒸馏水。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">生物体内 pH 能保持相对稳定，主要依赖？</p>
+      <ul class="opts">
+        <li class="opt ">A. 细胞主动排出所有酸碱</li><li class="opt opt-correct">B. 缓冲物质在一定范围内中和酸碱</li><li class="opt ">C. 血液不接触酸碱</li><li class="opt ">D. 酶的催化作用</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>内环境中的缓冲物质可中和代谢产生的酸碱，使 pH 在一定范围内保持相对稳定，而不是完全不接触酸碱。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修1《稳态与调节》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修1（稳态与调节） · 第5章 植物生命活动的调节 · 第3节 植物生长调节剂的应用</p>
+        <h3 class="name">探索植物生长调节剂的应用</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 生长素类似物</span><span class="tag">#实验条件 · 浓度梯度探究</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">探究生长素类似物（植物生长调节剂）促进插条生根的最适浓度，理解调节剂在生产中的合理应用。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">生长素类似物（如 2,4-D、萘乙酸）生理作用与生长素相似，在一定浓度范围内促进生根；低浓度促进、高浓度抑制，需通过预实验缩小浓度范围。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：正式实验前先做预实验，为进一步实验摸索条件、检验实验设计可行性；生长素类似物属于植物生长调节剂，并非植物激素。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>本实验用人工合成的调节剂模拟生长素作用；植物自身合成的生长素属于植物激素，二者来源不同。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">生长状况一致的同种植物插条<span class="mat-amt">若干组</span></p>
+        <p class="mat-note">无关变量保持一致</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">生长素类似物系列浓度溶液、清水<span class="mat-amt">适量</span></p>
+        <p class="mat-note">设置浓度梯度与清水对照</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">烧杯、量筒、记号笔、水培/沙土装置</p>
+        <p class="mat-note">分组处理与培养</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">配制浓度梯度</p>
+        <p class="step-content">配制系列浓度梯度的调节剂溶液，并设置清水对照组。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>生长素作用具有两重性：低浓度促进生根，高浓度抑制甚至伤害插条；各组插条长势、芽数、处理时间等无关变量必须保持一致。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">分组处理插条</p>
+        <p class="step-content">插条分组后用浸泡法或沾蘸法分别处理，处理时间各组一致。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>浸泡法处理时间较长、溶液浓度较低；沾蘸法时间短、浓度较高；调节剂按规定浓度配制，避免随意混用。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">相同条件培养</p>
+        <p class="step-content">在相同且适宜的条件下培养，记录各组生根数和根长。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">分析浓度效应</p>
+        <p class="step-content">分析调节剂浓度与生根的关系，确定促进生根的大致最适浓度范围。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">探究调节剂促进插条生根最适浓度前，先做预实验的主要目的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 直接得到精确最适浓度</li><li class="opt opt-correct">B. 摸索浓度范围、检验设计可行性</li><li class="opt ">C. 替代正式实验</li><li class="opt ">D. 减少插条用量</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>预实验可缩小正式实验的浓度范围，并检验方案是否可行；不能替代正式实验得到精确最适浓度。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">下列关于生长素类似物的叙述，正确的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 是植物体内合成的植物激素</li><li class="opt opt-correct">B. 生理作用与生长素相似，高浓度可能抑制生根</li><li class="opt ">C. 浓度越高生根越多</li><li class="opt ">D. 只用于促进开花</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>生长素类似物是人工合成的生长调节剂，生理作用类似生长素；作用具两重性，高浓度可能抑制生长甚至伤害插条。</p></div>
+    </div></div>
+    </section>
+  </article></div>
+  </section>
+  <section class="group" data-textbook="选择性必修2《生物与环境》">
+    <h2 class="group-title">选择性必修2《生物与环境》</h2>
+    <div class="cards"><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第1章 种群及其动态 · 第1节 种群的数量特征</p>
+        <h3 class="name">调查草地中某种双子叶植物的种群密度</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 样方与卷尺</span><span class="tag">#实验条件 · 随机取样</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">学会用样方法调查双子叶草本植物的种群密度，理解随机取样对调查结果的影响。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">植物活动能力弱、活动范围小，可用样方法估算种群密度；随机取样保证样方代表性，种群密度＝各样方个体数平均值／样方面积。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：样方法适用于植物和活动能力弱、活动范围小的动物；计数时边线个体只计相邻两边及其夹角上的个体。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>与「调查人群中的遗传病」对比：两者都需保证样本代表性；本调查用样方法估算植物种群密度，后者在人群中抽样统计遗传病发病率。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">卷尺、样方绳（或方框）</p>
+        <p class="mat-note">划定等面积样方</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">记录本、笔</p>
+        <p class="mat-note">记录各样方个体数</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">植物检索表（可选）</p>
+        <p class="mat-note">辨认调查对象</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">确定调查地段与对象</p>
+        <p class="step-content">选定调查草地，确定要调查的双子叶草本植物。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">随机设置样方</p>
+        <p class="step-content">随机设置若干等面积样方，草本植物样方面积一般取 1 m²。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>必须随机取样，不能主观挑选长势好或差的地块；样方大小和数量要统一，草本植物样方面积一般取 1 m²。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">计数样方个体</p>
+        <p class="step-content">计数每个样方内个体数，边线个体遵循“计上不计下、计左不计右”的原则。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>计数时样方内个体无论大小都计入；记录要客观，不把非调查对象混入统计。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">计算种群密度</p>
+        <p class="step-content">取各样方个体数平均值，除以样方面积，估算该植物的种群密度。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">用样方法调查植物种群密度时，关键要求是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 选择植物最密集的地块</li><li class="opt opt-correct">B. 随机取样、保证样方代表性</li><li class="opt ">C. 样方面积越大越好</li><li class="opt ">D. 只调查一个样方</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>随机取样才能避免主观偏差，保证样方具有代表性；样方面积和数量应统一，不能只取一个样方。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">样方计数时，正好在边线上的个体应如何处理？</p>
+      <ul class="opts">
+        <li class="opt ">A. 全部计入</li><li class="opt ">B. 全部不计</li><li class="opt opt-correct">C. 计上不计下、计左不计右</li><li class="opt ">D. 只计右侧边线</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>边线个体只计相邻两边及其夹角上的个体，避免重复计数或漏计。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第1章 种群及其动态 · 第2节 种群数量的变化</p>
+        <h3 class="name">培养液中酵母菌种群数量的变化</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#显微观察 · 血细胞计数板计数</span><span class="tag">#实验条件 · 有限培养液培养</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">探究有限培养液中酵母菌种群数量随时间的变化，理解种群数量增长的限制因素。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">用液体培养基培养酵母菌，资源和空间有限，种群数量先增长，后因营养消耗、代谢废物积累而趋于稳定甚至下降；用血细胞计数板抽样检测计数。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：有限环境中酵母菌种群先呈“S”形增长，后趋于稳定；血细胞计数板属于抽样检测，计数结果为估算值。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>本实验关注种群数量动态；酵母菌纯培养实验关注获得单一菌种，二者培养目的不同。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">酵母菌培养液<span class="mat-amt">适量</span></p>
+        <p class="mat-note">有限液体培养基</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">血细胞计数板、显微镜、移液器</p>
+        <p class="mat-note">抽样检测计数</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">试管/锥形瓶、恒温培养装置、记录本</p>
+        <p class="mat-note">培养与定时记录</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">接种培养</p>
+        <p class="step-content">接种酵母菌，在适宜温度下恒温培养。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">定时取样</p>
+        <p class="step-content">按时间间隔取样，取样前振荡摇匀培养液，使酵母菌均匀分布。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>取样前要振荡摇匀，使酵母菌均匀分布，避免沉降造成计数偏差；先盖盖玻片再滴加培养液，让菌液自行渗入计数室。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">计数记录</p>
+        <p class="step-content">用血细胞计数板计数，记录单位体积内酵母菌数量。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>计数时可借助染色区分活菌与死菌；计数室体积和稀释倍数在换算数量时必须计入。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">绘制变化曲线</p>
+        <p class="step-content">以时间为横坐标、种群数量为纵坐标绘制曲线，分析增长限制因素。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">对酵母菌取样计数前，振荡摇匀培养液的主要目的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 增加氧气</li><li class="opt opt-correct">B. 使酵母菌均匀分布、减少计数偏差</li><li class="opt ">C. 杀死杂菌</li><li class="opt ">D. 稀释菌液</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>酵母菌易沉降，摇匀后取样才能代表整瓶培养液的实际浓度，减少计数偏差。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">有限培养液中酵母菌种群数量的变化趋势通常是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 一直指数增长</li><li class="opt opt-correct">B. 先增长，后趋于稳定甚至下降</li><li class="opt ">C. 保持恒定</li><li class="opt ">D. 持续下降</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>资源空间有限，酵母菌先增长；营养消耗和代谢废物积累后，种群数量趋于稳定，后期甚至下降。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第2章 群落及其演替 · 第1节 群落的结构</p>
+        <h3 class="name">研究土壤中小动物类群的丰富度</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 土壤样本与诱虫器</span><span class="tag">#实验条件 · 取样器取样</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">调查土壤中小动物类群的丰富度，学会取样器取样及统计物种丰富度的方法。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">土壤小动物身体微小、活动能力强，常用取样器取样；利用小动物避光、趋湿的特性用诱虫器采集，通过记名计算法或目测估计法统计丰富度。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：丰富度指群落中物种数目的多少；统计方法有记名计算法（数出各种群个体数）和目测估计法（按等级估计）。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>本调查研究群落物种丰富度，植物种群密度调查研究单个种群密度；二者取样范围和统计对象不同。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">取样器（采集罐）、铲子</p>
+        <p class="mat-note">取一定量土壤样本</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">诱虫器/吸虫器、放大镜（或显微镜）</p>
+        <p class="mat-note">采集与辨认小动物</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">记录本、70% 酒精<span class="mat-amt">适量</span></p>
+        <p class="mat-note">记录分类并保存标本</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">选取样地取样</p>
+        <p class="step-content">选取取样地点，用取样器取一定量土壤，记录样地情况。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>取样深度、时间和土壤类型保持一致；标本可用 70% 酒精保存，避免腐烂后无法辨认。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">采集小动物</p>
+        <p class="step-content">用诱虫器利用小动物避光、趋湿的特性采集，或用吸虫器吸取。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>土壤小动物身体微小、活动能力强，用取样器取样，不能用样方法直接计数；诱虫器利用其避光、趋湿（避干）的习性采集。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">分类计数</p>
+        <p class="step-content">识别并分类计数各物种，记录各类群个体数量。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">统计丰富度</p>
+        <p class="step-content">用记名计算法或目测估计法比较不同样地的物种丰富度。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">调查土壤中小动物类群丰富度，常用的采集方法是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 样方法</li><li class="opt ">B. 标记重捕法</li><li class="opt opt-correct">C. 取样器取样法</li><li class="opt ">D. 五点取样法直接计数</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>C</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>土壤小动物身体微小、活动能力强，适合取样器取样；样方法和标记重捕法不适用于这类小动物。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">统计群落物种丰富度的常用方法是？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 记名计算法或目测估计法</li><li class="opt ">B. 标记重捕法</li><li class="opt ">C. 样方法</li><li class="opt ">D. 血细胞计数板法</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>丰富度统计常用记名计算法（数出物种及个体数）或目测估计法（按等级估计）；其余方法用于种群数量或微生物计数。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第3章 生态系统及其稳定性 · 第3节 生态系统的物质循环</p>
+        <h3 class="name">探究土壤微生物的分解作用</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 土壤样本与落叶</span><span class="tag">#实验条件 · 灭菌土壤对照</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">探究土壤微生物对落叶（或淀粉等有机物）的分解作用，理解分解者在物质循环中的作用。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">土壤中腐生微生物作为分解者，可将有机物分解为无机物；设置灭菌土壤对照，可排除土壤理化因素单独作用，验证微生物的分解作用。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：分解者将有机物分解成无机物，推动生态系统物质循环；缺乏分解者，动植物遗体和排泄物会堆积。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>分解者分解有机物释放的能量以热能形式散失，不能被循环利用；物质可在生物群落与无机环境之间循环。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">同种落叶（或淀粉糊）<span class="mat-amt">等量</span></p>
+        <p class="mat-note">被分解的有机底物</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">土壤样本<span class="mat-amt">等量两份</span></p>
+        <p class="mat-note">一份灭菌、一份保留自然状态</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">烧杯、纱布、漏斗、检验试剂</p>
+        <p class="mat-note">培养与检验底物分解情况</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">分组处理土壤</p>
+        <p class="step-content">取等量土壤，一份作灭菌处理，一份保留自然状态。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>对照组土壤需灭菌以排除微生物作用；两组土壤量、底物量、培养条件必须一致，本实验为对照实验。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">投放有机底物</p>
+        <p class="step-content">将等量落叶或淀粉底物分别放入两组土壤中。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">相同条件培养</p>
+        <p class="step-content">在相同且适宜条件下培养一段时间，保持两组条件一致。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">检验并比较</p>
+        <p class="step-content">检验底物分解情况，比较两组差异，分析土壤微生物的分解作用。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>检验试剂和观察指标要预先明确；操作中避免外来杂菌污染实验组土壤。</p>
+  </div>
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">验证土壤微生物分解作用时，对照组土壤通常应？</p>
+      <ul class="opts">
+        <li class="opt ">A. 保留自然微生物</li><li class="opt opt-correct">B. 灭菌处理以排除微生物作用</li><li class="opt ">C. 加水浸泡</li><li class="opt ">D. 高温烘干后再加活菌</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>对照组灭菌后不含微生物，与自然土壤组对比，才能说明底物分解是微生物的作用。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">分解者在生态系统物质循环中的作用是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 将无机物合成有机物</li><li class="opt opt-correct">B. 将有机物分解为无机物</li><li class="opt ">C. 固定太阳能</li><li class="opt ">D. 与消费者竞争食物</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>分解者把动植物遗体、排泄物中的有机物分解为无机物，归还到无机环境，推动物质循环。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第3章 生态系统及其稳定性 · 第2节 生态系统的能量流动</p>
+        <h3 class="name">调查当地某生态系统中的能量流动情况</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 生态系统调查记录表</span><span class="tag">#实验条件 · 食物链与营养级分析</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">调查当地生态系统（如农田、池塘）的能量流动过程，理解能量沿食物链单向流动、逐级递减的特点。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">能量流动沿食物链（网）进行，输入生态系统的总能量是生产者固定的太阳能；能量在相邻营养级间传递效率约 10%~20%，单向流动、逐级递减。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：输入生态系统的总能量是生产者固定的太阳能总量；各营养级能量一部分呼吸散失，一部分流向分解者，一部分流向下一营养级。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>分解者参与能量的散失（热能）和物质循环；能量流动研究各营养级之间的传递与散失。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">调查记录表、笔</p>
+        <p class="mat-note">记录生物类群与能量资料</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">当地生态系统资料（产量、生物量）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">梳理各营养级能量</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">计算器</p>
+        <p class="mat-note">计算传递与估算</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">确定生态系统与食物链</p>
+        <p class="step-content">确定调查的生态系统，识别生产者、消费者及主要食物链。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>调查资料来源要可靠，产量数据口径一致；野外调查注意安全，不破坏当地生态。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">调查各营养级资料</p>
+        <p class="step-content">调查各营养级主要生物及能量（产量或生物量）资料。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>能量沿食物链单向流动、不能循环；相邻营养级间能量传递效率一般为 10%~20%，营养级越高获得能量越少。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">梳理能量路径</p>
+        <p class="step-content">梳理能量输入、传递和散失的路径。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">分析流动特点</p>
+        <p class="step-content">分析能量流动特点及人类活动对能量利用的影响。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">输入一个自然生态系统的总能量是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 照射到该系统的全部太阳能</li><li class="opt opt-correct">B. 生产者固定的太阳能总量</li><li class="opt ">C. 消费者摄入的有机物能量</li><li class="opt ">D. 分解者分解释放的能量</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>只有生产者通过光合作用固定的太阳能才进入生态系统；照射但未被固定的太阳能不计入输入总量。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">能量沿食物链流动的特点是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 循环往复、逐级递增</li><li class="opt opt-correct">B. 单向流动、逐级递减</li><li class="opt ">C. 双向流动、数量不变</li><li class="opt ">D. 只在分解者之间传递</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>能量只能沿食物链由低营养级流向高营养级，且逐级递减，不能循环利用。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第3章 生态系统及其稳定性 · 第5节 生态系统的稳定性</p>
+        <h3 class="name">设计制作生态缸，观察其稳定性</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 生态缸与水生生物</span><span class="tag">#实验条件 · 密封、散射光培养</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">设计并制作封闭生态缸，观察其在一段时间内的稳定性，理解生态系统保持相对稳定的条件。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">生态缸应包含生产者、消费者、分解者和非生物的物质与能量；各成分比例协调、光照适宜，生态系统可在一定时间内保持相对稳定；成分越简单，抵抗力稳定性越弱。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：生态缸是人工微型生态系统，成分简单、自我调节能力弱，稳定性维持时间有限；应置于散射光下，避免直射导致水温过高。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>生态缸研究生态系统层次的稳定性；种群密度、丰富度调查分别研究种群和群落层次。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">透明缸（瓶）、泥沙、清水</p>
+        <p class="mat-note">构成非生物环境</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">水生植物、小鱼（或螺）等生物<span class="mat-amt">适量</span></p>
+        <p class="mat-note">生产者与消费者搭配</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">加盖、记录本、光照装置</p>
+        <p class="mat-note">密封培养与观察记录</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">设计成分与比例</p>
+        <p class="step-content">设计缸内成分和生物数量比例，铺设泥沙、注入清水。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">放入各类生物</p>
+        <p class="step-content">放入生产者、消费者等生物，形成简单食物链。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>生态缸必须包含生产者、消费者、分解者和非生物的物质与能量；生物数量和搭配要协调，消费者不宜过多。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">密封与放置</p>
+        <p class="step-content">加盖密封，置于散射光下，避免阳光直射。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>缸体密封后不再随意开盖；光照过强或过弱都会影响生物生存，观察期间不额外投食。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">定期观察记录</p>
+        <p class="step-content">定期观察生物生活状态和水质，记录生态缸维持稳定的时间。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">设计生态缸时，下列成分中可以缺少的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 生产者</li><li class="opt opt-correct">B. 消费者</li><li class="opt ">C. 分解者</li><li class="opt ">D. 非生物的物质和能量</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>生态系统必需成分是非生物的物质和能量、生产者和分解者；消费者可加快物质循环，但不是生态系统必不可少的成分。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">生态缸应放置在？</p>
+      <ul class="opts">
+        <li class="opt ">A. 阳光直射处</li><li class="opt opt-correct">B. 散射光下、避免水温骤变</li><li class="opt ">C. 完全黑暗处</li><li class="opt ">D. 密闭暖气旁</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>散射光可为生产者提供适宜光照，又避免直射造成水温过高；黑暗处生产者无法光合，暖气旁温度波动大。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第4章 人与环境 · 第1节 人类活动对生态环境的影响</p>
+        <h3 class="name">调查当地的环境状况，提出保护环境的建议</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 环境调查表</span><span class="tag">#实验条件 · 实地走访与资料分析</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">调查当地环境污染或生态破坏状况，尝试提出保护环境、改善生态的可行建议。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">人类活动往往影响群落和生态系统；通过实地观察、走访和资料收集，识别环境问题来源，依据生态平衡和可持续发展原则提出改进建议。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：人类活动可改变群落演替的速度和方向；保护生物多样性、治理污染需协调人与环境的关系。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>环境破坏会降低物种丰富度；保护环境最终服务于生物多样性和生态系统稳定。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">2 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">调查表、记录本、笔</p>
+        <p class="mat-note">记录环境现状</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">相机（可选）、当地环境资料<span class="mat-amt">适量</span></p>
+        <p class="mat-note">留存现状与查阅背景</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">确定主题与范围</p>
+        <p class="step-content">确定调查主题（水体、大气、垃圾或植被等）和调查范围。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>实地调查注意安全，不进入危险区域；走访和记录尊重他人隐私与当地规定。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">实地走访收集</p>
+        <p class="step-content">实地观察、走访或查阅资料，记录环境现状与可能成因。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>调查结论要基于事实和记录，区分现象与成因；建议应结合当地实际、具有可操作性，不能空泛罗列。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">整理分析问题</p>
+        <p class="step-content">整理记录，分析环境问题及其影响。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">提出保护建议</p>
+        <p class="step-content">结合当地实际，提出可行的保护环境建议或行动计划。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">开展当地环境状况调查，下列做法最合理的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 凭印象直接写结论</li><li class="opt opt-correct">B. 实地观察、走访并记录后再分析</li><li class="opt ">C. 只查阅网络评论</li><li class="opt ">D. 只调查一个时间点即可下结论</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>环境调查应基于实地观察、走访和记录，再整理分析；凭印象或单一时间点下结论缺乏依据。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">人类活动对群落演替的影响通常表现为？</p>
+      <ul class="opts">
+        <li class="opt ">A. 不产生任何影响</li><li class="opt opt-correct">B. 可改变演替的速度和方向</li><li class="opt ">C. 使演替永远停止</li><li class="opt ">D. 只增加物种数目</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>人类活动（如开垦、造林、污染）往往使群落演替按照不同于自然演替的速度和方向进行。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修2《生物与环境》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修2（生物与环境） · 第4章 人与环境 · 第2节 生物多样性及其保护</p>
+        <h3 class="name">搜集保护生物多样性的实例</h3>
+      </div>
+      <span class="diff diff-易">易</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 保护实例资料</span><span class="tag">#实验条件 · 资料搜集与归纳</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">搜集并交流保护生物多样性的实例，理解生物多样性的价值及保护措施。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">生物多样性包括遗传（基因）多样性、物种多样性和生态系统多样性；保护措施包括就地保护（建立自然保护区等）和易地保护，以及立法、宣传和合理利用。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：生物多样性的间接价值（生态功能）往往大于直接价值；潜在价值是目前尚未发现的价值。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>保护生物多样性是在基因、物种、生态系统多个层次上维持物种丰富度与生态系统稳定。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">2 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">书刊、网络、纪录片等资料渠道</p>
+        <p class="mat-note">搜集保护实例</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">记录表、展示材料</p>
+        <p class="mat-note">整理与交流展示</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">确定搜集方向</p>
+        <p class="step-content">确定搜集方向，如珍稀物种、自然保护区或生态修复实例。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>资料来源需可靠并注明出处；区分保护措施类型，不把易地保护说成就地保护。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">搜集整理实例</p>
+        <p class="step-content">搜集典型保护实例，整理背景、措施和成效。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>生物多样性三个层次：基因（遗传）多样性、物种多样性、生态系统多样性；保护分就地保护和易地保护，建立自然保护区属于就地保护。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">归纳多样性价值</p>
+        <p class="step-content">归纳生物多样性的直接价值、间接价值和潜在价值。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">交流展示</p>
+        <p class="step-content">交流展示实例，讨论生物多样性的保护途径。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">建立自然保护区保护珍稀动植物，属于生物多样性保护措施中的？</p>
+      <ul class="opts">
+        <li class="opt ">A. 易地保护</li><li class="opt opt-correct">B. 就地保护</li><li class="opt ">C. 人工杂交</li><li class="opt ">D. 迁地圈养</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>在物种原生栖息地建立自然保护区属于就地保护；易地保护是将物种迁出原地进行保护。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">生物多样性一般不包括下列哪一层次？</p>
+      <ul class="opts">
+        <li class="opt ">A. 基因（遗传）多样性</li><li class="opt ">B. 物种多样性</li><li class="opt ">C. 生态系统多样性</li><li class="opt opt-correct">D. 个体大小多样性</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>D</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>生物多样性包括基因多样性、物种多样性和生态系统多样性；个体大小差异不属于多样性层次。</p></div>
+    </div></div>
+    </section>
+  </article></div>
+  </section>
+  <section class="group" data-textbook="选择性必修3《生物技术与工程》">
+    <h2 class="group-title">选择性必修3《生物技术与工程》</h2>
+    <div class="cards"><article class="card" data-textbook="选择性必修3《生物技术与工程》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修3（生物技术与工程） · 第1章 发酵工程 · 第1节 传统发酵技术的应用</p>
+        <h3 class="name">制作传统发酵食品（果酒、果醋、泡菜等）</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验材料 · 发酵果蔬与菌种</span><span class="tag">#实验条件 · 无氧/需氧发酵与温度控制</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">制作果酒、果醋或泡菜等传统发酵食品，理解不同微生物的代谢条件和发酵原理。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">酵母菌在无氧条件下将糖分解为酒精和 CO₂（果酒，适宜温度 18~30℃）；醋酸菌在有氧条件下将酒精变为醋酸（果醋，30~35℃）；乳酸菌在无氧条件下发酵产生乳酸（泡菜）。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：泡菜利用乳酸菌厌氧发酵产生乳酸；传统发酵所用菌种多为原料表面天然存在的微生物，并非严格无菌操作。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>传统发酵利用混合天然菌种、条件较粗放；酵母菌纯培养则在无菌条件下分离获得单一菌种。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">新鲜水果（或蔬菜）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">发酵原料</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">菌种（干酵母/醋酸菌/乳酸菌，或自然发酵）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">原料表面天然菌种亦可</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">白糖、盐水、发酵瓶、纱布、漏斗、温度计、清水</p>
+        <p class="mat-note">配料与发酵器具</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">清洗配料</p>
+        <p class="step-content">清洗材料、沥干，按配方加糖或配制盐水，器具洗净晾干。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>器具洗净晾干；盐水煮沸后冷却再使用，避免杂菌污染；防止油污和生水进入发酵瓶。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">装瓶接种发酵</p>
+        <p class="step-content">装瓶接种，果酒发酵先通气后密封，控制在 18~30℃ 无氧发酵。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>果酒由酵母菌无氧发酵产生酒精，需密封、18~30℃；果醋由醋酸菌有氧发酵，需通气、30~35℃；两者氧气和温度条件不同，不能混淆。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">果醋/泡菜条件控制</p>
+        <p class="step-content">果醋发酵保持通气并维持 30~35℃；泡菜厌氧密封发酵。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">观察记录结果</p>
+        <p class="step-content">观察发酵现象（气泡、酸味、风味），记录条件与结果。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">制作果酒和果醋所需的主要微生物及氧气条件分别是？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 酵母菌无氧、醋酸菌有氧</li><li class="opt ">B. 醋酸菌无氧、酵母菌有氧</li><li class="opt ">C. 乳酸菌有氧、酵母菌无氧</li><li class="opt ">D. 霉菌有氧、醋酸菌无氧</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>果酒由酵母菌无氧发酵产酒精，果醋由醋酸菌有氧发酵将酒精变为醋酸，二者氧气条件不同。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">果酒发酵适宜的温度范围一般是？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 18~30℃</li><li class="opt ">B. 30~35℃</li><li class="opt ">C. 0~4℃</li><li class="opt ">D. 50~60℃</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>果酒酵母菌发酵适宜温度约 18~30℃；30~35℃ 是果醋醋酸菌的适宜温度范围。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修3《生物技术与工程》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修3（生物技术与工程） · 第1章 发酵工程 · 第2节 微生物的培养技术及应用</p>
+        <h3 class="name">酵母菌的纯培养</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 无菌操作与平板倒置</span><span class="tag">#实验材料 · 固体培养基与酵母菌</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">学习配制培养基、灭菌、接种和培养，通过平板划线法或稀释涂布平板法获得酵母菌单菌落。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">分散的微生物在固体培养基表面可繁殖形成单菌落；平板划线法和稀释涂布平板法将单个微生物分散在培养基上，经恒温培养得到由单个细胞繁殖的纯培养物。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：单菌落一般由单个微生物繁殖形成，可作为纯培养物；平板划线法通过逐步划线稀释获得单菌落，稀释涂布平板法还可用于计数。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>纯培养在无菌条件下获得单一菌种；传统发酵利用天然混合菌种，二者无菌要求不同。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">马铃薯琼脂（或酵母）培养基<span class="mat-amt">适量</span></p>
+        <p class="mat-note">固体培养基</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">酵母菌菌液、培养皿、接种环（或涂布器）</p>
+        <p class="mat-note">接种材料与器具</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">高压蒸汽灭菌装置、恒温培养箱、酒精棉</p>
+        <p class="mat-note">灭菌与培养</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">配制灭菌培养基</p>
+        <p class="step-content">配制并分装培养基，进行高压蒸汽灭菌，待平板冷却备用。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>全程无菌操作，接种环冷却后再接触菌种，避免烫死微生物；培养皿盖不要完全打开，减少杂菌落入。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">接种</p>
+        <p class="step-content">用平板划线法或稀释涂布平板法将酵母菌接种到平板上。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>接种环（涂布器）使用前后需灼烧灭菌；培养基和培养器皿需高压蒸汽灭菌；平板倒置培养，防止冷凝水滴落污染菌落。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">倒置恒温培养</p>
+        <p class="step-content">平板倒置，放入恒温培养箱培养。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">观察分离单菌落</p>
+        <p class="step-content">观察单菌落的形态、颜色，分离得到纯培养物。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">获得酵母菌单菌落常用的接种方法是？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 平板划线法或稀释涂布平板法</li><li class="opt ">B. 震荡摇匀法</li><li class="opt ">C. 浸泡法</li><li class="opt ">D. 样方法</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>平板划线法和稀释涂布平板法可将单个微生物分散到固体培养基上，培养后得到单菌落。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">微生物培养时平板倒置的主要目的是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 便于计数</li><li class="opt opt-correct">B. 防止冷凝水滴落污染菌落</li><li class="opt ">C. 增加氧气</li><li class="opt ">D. 加快灭菌</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>倒置培养可使培养皿盖上的冷凝水不滴落到培养基表面，避免菌落被冲散和污染。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修3《生物技术与工程》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修3（生物技术与工程） · 第1章 发酵工程 · 第2节 微生物的培养技术及应用</p>
+        <h3 class="name">土壤中分解尿素的细菌的分离与计数</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 选择培养与无菌操作</span><span class="tag">#鉴定试剂 · 酚红指示剂</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">从土壤中分离分解尿素的细菌，并利用选择培养基和稀释涂布平板法进行计数。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">配制以尿素为唯一氮源的选择培养基，只有能分解尿素的细菌才能生长；细菌分解尿素产生氨，使培养基 pH 升高，可用指示剂（酚红）鉴别；稀释涂布平板法可估算菌落数。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：分解尿素的细菌产生脲酶，将尿素分解产生氨，使 pH 升高，酚红指示剂变红；稀释涂布平板法计数为估算值，应选择菌落数适宜的平板计数。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>本实验在纯培养无菌操作基础上，增加选择培养基分离特定功能菌，并结合涂布平板法计数。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">土壤样本<span class="mat-amt">适量</span></p>
+        <p class="mat-note">取自表层土壤</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">以尿素为唯一氮源的选择培养基<span class="mat-amt">适量</span></p>
+        <p class="mat-note">选择分解尿素的细菌</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">无菌水、涂布器、培养皿、恒温培养箱、记录本</p>
+        <p class="mat-note">稀释涂布与计数</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">取样稀释</p>
+        <p class="step-content">取土样，用无菌水逐级稀释土壤悬液。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>土样取自表层土壤；稀释、涂布全程无菌操作，避免杂菌污染；培养皿和培养基先灭菌。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">涂布选择培养基</p>
+        <p class="step-content">取不同稀释度悬液涂布到选择培养基平板上。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>选择培养基以尿素为唯一氮源，不能提供其他氮源；只有能分解尿素的细菌可在其上生长，从而达到选择分离的目的。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">培养与观察显色</p>
+        <p class="step-content">恒温培养后计数菌落，观察指示剂显色情况。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">估算菌株数</p>
+        <p class="step-content">根据稀释倍数和涂布体积，估算每克土壤中的菌株数。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">分离分解尿素的细菌，选择培养基中的氮源应设置为？</p>
+      <ul class="opts">
+        <li class="opt ">A. 含多种氮源</li><li class="opt opt-correct">B. 以尿素为唯一氮源</li><li class="opt ">C. 不含氮源</li><li class="opt ">D. 以蛋白胨为唯一氮源</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>以尿素为唯一氮源时，不能利用尿素的细菌缺乏氮源无法生长，只有分解尿素的细菌被选择出来。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">统计土壤样品中细菌数量常用的接种计数方法是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 平板划线法</li><li class="opt opt-correct">B. 稀释涂布平板法</li><li class="opt ">C. 样方法</li><li class="opt ">D. 标记重捕法</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>稀释涂布平板法通过涂布后计数菌落估算菌量；平板划线法主要用于分离纯化，不便于定量计数。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修3《生物技术与工程》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修3（生物技术与工程） · 第2章 细胞工程 · 第1节 植物细胞工程</p>
+        <h3 class="name">菊花的组织培养</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · 无菌培养与激素调控</span><span class="tag">#实验材料 · 菊花外植体与MS培养基</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">通过菊花离体组织（外植体）的消毒、接种和培养，学习植物组织培养的基本流程。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">植物细胞具有全能性；离体的植物组织（外植体）在适宜的 MS 培养基、植物激素和无菌条件下，经脱分化形成愈伤组织，再分化形成丛芽和生根植株。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：植物组织培养依据植物细胞全能性；外植体经脱分化、再分化发育成完整植株，属于无性繁殖，子代保持亲本遗传性状。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>植物组织培养同样需要无菌操作；此外还需调控激素和脱分化/再分化过程，最终获得完整植株。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">菊花嫩枝（外植体）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">生长健壮的幼嫩组织</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">MS 培养基（含生长素/细胞分裂素）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">调控脱分化与再分化</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">70% 酒精、次氯酸钠（或漂白粉液）、无菌水、培养瓶、镊子、剪刀</p>
+        <p class="mat-note">消毒与接种器具</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">外植体消毒</p>
+        <p class="step-content">外植体清洗后用 70% 酒精和次氯酸钠消毒，无菌水漂洗干净。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>酒精、消毒剂避免接触皮肤；接种器械灼烧灭菌后冷却使用；培养瓶和培养基预先灭菌。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">接种脱分化</p>
+        <p class="step-content">在无菌条件下将外植体接种到脱分化培养基，培养形成愈伤组织。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>组织培养全程无菌，外植体消毒不彻底会导致杂菌污染；脱分化形成愈伤组织，再分化出芽和根，激素比例影响分化方向。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">转接再分化</p>
+        <p class="step-content">愈伤组织转接到再分化培养基，诱导分化出丛芽。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">生根成苗</p>
+        <p class="step-content">诱导生根，形成完整的菊花幼苗。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">植物组织培养的理论基础是？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 细胞全能性</li><li class="opt ">B. 细胞呼吸</li><li class="opt ">C. 基因重组</li><li class="opt ">D. 自然选择</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>已分化的植物细胞仍具有发育成完整植株的潜能，即细胞全能性，这是组织培养的理论基础。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">外植体在组织培养中先后经历的过程是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 再分化→脱分化→生根</li><li class="opt opt-correct">B. 脱分化形成愈伤组织→再分化出芽和根</li><li class="opt ">C. 受精→分裂→分化</li><li class="opt ">D. 灭菌→杂交→选育</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>外植体先脱分化形成愈伤组织，再经再分化形成丛芽和根，最终长成完整植株。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修3《生物技术与工程》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修3（生物技术与工程） · 第3章 基因工程 · 第1节 重组DNA技术的基本工具</p>
+        <h3 class="name">DNA的粗提取与鉴定</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#鉴定试剂 · 二苯胺试剂</span><span class="tag">#实验材料 · NaCl溶液与冷酒精</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">初步粗提取生物材料中的 DNA，并通过颜色反应进行鉴定。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">蒸馏水使细胞吸水涨破释放 DNA；DNA 在 2 mol/L NaCl 溶液中溶解，稀释至约 0.14 mol/L 时析出；用体积分数 95% 冷酒精可进一步析出并纯化 DNA；DNA 与二苯胺试剂沸水浴反应呈蓝色。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：冷酒精（体积分数 95%）可析出并纯化 DNA；DNA 用二苯胺试剂鉴定，沸水浴后呈蓝色。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>粗提取获得 DNA 粗品；PCR 与电泳用于扩增和鉴定 DNA 片段，前者侧重分离提取，后者侧重分子检测。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">鸡血（或植物材料）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">含 DNA 的生物材料</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">蒸馏水、2 mol/L NaCl 溶液、0.14 mol/L NaCl 溶液<span class="mat-amt">适量</span></p>
+        <p class="mat-note">涨破细胞与溶解/析出 DNA</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">体积分数 95% 冷酒精、二苯胺试剂、烧杯、玻璃棒、漏斗、纱布、试管</p>
+        <p class="mat-note">析出纯化与鉴定器具</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">破碎细胞取滤液</p>
+        <p class="step-content">材料加蒸馏水搅拌使细胞破裂，过滤取滤液。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>搅拌沿同一方向轻柔进行，避免断裂 DNA 丝状物；酒精预先冷却，器具洁净以减少蛋白质等杂质。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">溶解再析出 DNA</p>
+        <p class="step-content">用不同浓度 NaCl 溶液使 DNA 溶解，再稀释使其析出。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>DNA 在 2 mol/L NaCl 中溶解，稀释到约 0.14 mol/L 时溶解度最低而析出；不要在高盐浓度下直接加酒精，否则杂质析出增多。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">冷酒精析出纯化</p>
+        <p class="step-content">加入冷酒精，析出丝状 DNA 并分离。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">二苯胺鉴定</p>
+        <p class="step-content">取析出物加二苯胺试剂，沸水浴加热，观察颜色变化鉴定 DNA。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">鉴定 DNA 常用的试剂及颜色反应是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 苏丹Ⅲ 橘黄色</li><li class="opt opt-correct">B. 二苯胺 沸水浴呈蓝色</li><li class="opt ">C. 双缩脲 紫色</li><li class="opt ">D. 斐林 砖红色</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>DNA 与二苯胺试剂在沸水浴条件下反应呈蓝色；苏丹Ⅲ鉴定脂肪、双缩脲鉴定蛋白质、斐林鉴定还原糖。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">向 DNA 溶解液中加入体积分数 95% 冷酒精的主要作用是？</p>
+      <ul class="opts">
+        <li class="opt ">A. 溶解 DNA</li><li class="opt opt-correct">B. 析出并纯化 DNA</li><li class="opt ">C. 杀菌</li><li class="opt ">D. 鉴定蛋白质</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>B</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>DNA 不溶于冷酒精，加入冷酒精可使 DNA 丝状析出，并减少溶于酒精的杂质，起到纯化作用。</p></div>
+    </div></div>
+    </section>
+  </article><article class="card" data-textbook="选择性必修3《生物技术与工程》">
+    <header class="card-head">
+      <div>
+        <p class="loc">选择性必修3（生物技术与工程） · 第3章 基因工程 · 第2节 基因工程的基本操作程序</p>
+        <h3 class="name">DNA片段的扩增及电泳鉴定</h3>
+      </div>
+      <span class="diff diff-中">中</span>
+    </header>
+    <div class="tags"><span class="tag">#实验条件 · PCR温度循环与电泳</span><span class="tag">#鉴定试剂 · 凝胶染色</span></div>
+
+    <section class="block">
+      <h4>实验目的</h4>
+      <p class="para">了解 PCR 扩增 DNA 片段的基本过程，通过琼脂糖凝胶电泳对扩增产物进行鉴定。</p>
+    </section>
+    <section class="block">
+      <h4>原理简述</h4>
+      <p class="para">PCR 经高温变性、低温复性（退火）、中温延伸的循环，使目的 DNA 片段指数级扩增；DNA 带负电荷，电泳时在电场中向正极移动，按片段大小在凝胶中分离，经染色后条带可观察。</p>
+      <div class="ann" style="--ann-bg:rgba(245,158,11,.09);--ann-border:rgba(245,158,11,.28);--ann-text:#b45309">
+    <span class="ann-head"><span class="ann-dot" style="background:#f59e0b"></span>高考已考</span>
+    <p>高考常考：DNA 带负电，电泳时向正极移动；片段越小在凝胶中移动越快、越靠近正极；电泳条带用于鉴定扩增产物的大小和纯度。</p>
+  </div><div class="ann" style="--ann-bg:rgba(16,185,129,.08);--ann-border:rgba(16,185,129,.25);--ann-text:#047857">
+    <span class="ann-head"><span class="ann-dot" style="background:#10b981"></span>关联 · 对比</span>
+    <p>粗提取获得总 DNA 粗品；PCR 选择性扩增目的片段，电泳按分子大小分离并鉴定，二者前后衔接。</p>
+  </div>
+    </section>
+
+    <section class="block">
+      <h4>材料与试剂 <span class="count">3 项</span></h4>
+      <ul class="mats">
+    <li class="mat">
+      <span class="mat-no">1</span>
+      <div class="mat-body">
+        <p class="mat-name">PCR 反应体系（模板 DNA、引物、dNTP、Taq 酶）<span class="mat-amt">适量</span></p>
+        <p class="mat-note">扩增反应原料</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">2</span>
+      <div class="mat-body">
+        <p class="mat-name">琼脂糖凝胶、电泳缓冲液、DNA 分子量标记</p>
+        <p class="mat-note">电泳分离与参照</p>
+      </div>
+    </li>
+    <li class="mat">
+      <span class="mat-no">3</span>
+      <div class="mat-body">
+        <p class="mat-name">凝胶成像/染色装置、移液器、离心管</p>
+        <p class="mat-note">加样与观察条带</p>
+      </div>
+    </li></ul>
+      
+    </section>
+
+    <section class="block">
+      <h4>步骤要点 <span class="count">4 步</span></h4>
+      <div class="steps"><div class="step">
+      <span class="step-no">1</span>
+      <div class="step-body">
+        <p class="step-title">配制 PCR 体系</p>
+        <p class="step-content">配制 PCR 反应体系，设置变性—复性—延伸循环程序。</p>
+        <div class="ann" style="--ann-bg:rgba(244,63,94,.08);--ann-border:rgba(244,63,94,.25);--ann-text:#be123c">
+    <span class="ann-head"><span class="ann-dot" style="background:#f43f5e"></span>重点 · 易错</span>
+    <p>PCR 三步循环为变性（高温解开双链）、复性（降温引物结合模板）、延伸（中温合成子链）；温度循环设置错误会导致扩增失败。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">2</span>
+      <div class="step-body">
+        <p class="step-title">扩增目的片段</p>
+        <p class="step-content">运行 PCR 循环，扩增得到目的 DNA 片段。</p>
+        
+      </div>
+    </div><div class="step">
+      <span class="step-no">3</span>
+      <div class="step-body">
+        <p class="step-title">凝胶电泳</p>
+        <p class="step-content">制作琼脂糖凝胶，加样后通电电泳，使片段按大小分离。</p>
+        <div class="ann" style="--ann-bg:rgba(14,165,233,.08);--ann-border:rgba(14,165,233,.25);--ann-text:#0369a1">
+    <span class="ann-head"><span class="ann-dot" style="background:#0ea5e9"></span>条件 · 安全</span>
+    <p>加样量和电压按规程操作，避免样品溢出；电泳缓冲液定期更换，凝胶和电极方向不要装反。</p>
+  </div>
+      </div>
+    </div><div class="step">
+      <span class="step-no">4</span>
+      <div class="step-body">
+        <p class="step-title">染色观察条带</p>
+        <p class="step-content">染色后观察条带，对照分子量标记判断片段大小。</p>
+        
+      </div>
+    </div></div>
+    </section>
+
+    <section class="block">
+      <h4>配套题目 <span class="count">2 题</span></h4>
+      <div class="quizzes">
+    <div class="quiz">
+      <p class="quiz-q">PCR 扩增 DNA 的三个基本步骤依次是？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 变性→复性→延伸</li><li class="opt ">B. 延伸→复性→变性</li><li class="opt ">C. 复性→变性→延伸</li><li class="opt ">D. 变性→延伸→复性</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>PCR 先高温变性解开双链，再降温复性使引物结合模板，最后中温延伸合成子链，循环往复。</p></div>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">电泳时 DNA 片段在电场中的移动方向和特点是？</p>
+      <ul class="opts">
+        <li class="opt opt-correct">A. 向正极移动，片段越小越快</li><li class="opt ">B. 向负极移动，片段越大越快</li><li class="opt ">C. 向正极移动，片段越大越快</li><li class="opt ">D. 不移动</li>
+      </ul>
+      <p class="quiz-ans">正确答案：<b>A</b></p>
+      <div class="expl"><span class="expl-tag">解析</span><p>DNA 带负电，向正极移动；凝胶中片段越小阻力越小、移动越快，因此可按大小分离。</p></div>
+    </div></div>
+    </section>
+  </article></div>
+  </section></div>
+</div>
+<script>
+const pills = document.querySelectorAll('.pill');
+const groups = document.querySelectorAll('.group');
+pills.forEach(p => p.addEventListener('click', () => {
+  pills.forEach(x => x.classList.remove('active'));
+  p.classList.add('active');
+  const f = p.dataset.filter;
+  groups.forEach(g => {
+    g.style.display = (f === '全部' || g.dataset.textbook === f) ? '' : 'none';
+  });
+}));
+</script>
+</body>
+</html>
